@@ -49,7 +49,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   const [cleaningDate, setCleaningDate] = useState('');
   const [deadlineTime, setDeadlineTime] = useState('16:00');
   const [isSameDayTurnover, setIsSameDayTurnover] = useState(false);
-  const [assignedStaffName, setAssignedStaffName] = useState('未割当');
+  const [assignedStaffNames, setAssignedStaffNames] = useState<string[]>([]);
   const [status, setStatus] = useState<TaskStatus>('scheduled');
   const [rewardAmountJpy, setRewardAmountJpy] = useState(5500);
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
@@ -62,7 +62,14 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
     setCleaningDate(task.cleaningDate);
     setDeadlineTime(task.deadlineTime || (task.isSameDayTurnover ? '15:00' : '16:00'));
     setIsSameDayTurnover(Boolean(task.isSameDayTurnover));
-    setAssignedStaffName(task.assignedStaffName || '未割当');
+    const initialNames =
+      Array.isArray(task.assignedStaffNames) && task.assignedStaffNames.length > 0
+        ? task.assignedStaffNames.filter((n) => n && n !== '未割当')
+        : String(task.assignedStaffName || '')
+            .split(/[,、&/]+/)
+            .map((n) => n.trim())
+            .filter((n) => n && n !== '未割当');
+    setAssignedStaffNames(initialNames);
     setStatus(task.status);
     setRewardAmountJpy(task.rewardAmountJpy || 0);
     setChecklist(task.checklist || []);
@@ -86,7 +93,8 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
         cleaningDate,
         deadlineTime,
         isSameDayTurnover,
-        assignedStaffName,
+        assignedStaffName:
+          assignedStaffNames.length > 0 ? assignedStaffNames.join(', ') : '未割当',
         status,
         rewardAmountJpy: Number(rewardAmountJpy) || 0,
         checklist,
@@ -175,26 +183,38 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           {/* Core Editable Fields */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 flex items-center gap-1 text-xs font-bold text-slate-700">
+              <label className="mb-1.5 flex items-center gap-1 text-xs font-bold text-slate-700">
                 <User className="h-3.5 w-3.5 text-slate-400" />
-                担当スタッフ
+                担当スタッフ（2名・3名など複数選択可）
               </label>
-              <select
-                value={assignedStaffName}
-                onChange={(e) => setAssignedStaffName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="未割当">未割当</option>
-                {staffList.map((s) => (
-                  <option key={s.id} value={s.name}>
-                    {s.name}（{s.areaFocus}）
-                  </option>
-                ))}
-                {assignedStaffName !== '未割当' &&
-                  !staffList.some((s) => s.name === assignedStaffName) && (
-                    <option value={assignedStaffName}>{assignedStaffName}</option>
-                  )}
-              </select>
+              <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                {staffList.map((s) => {
+                  const selected = assignedStaffNames.includes(s.name);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() =>
+                        setAssignedStaffNames((prev) =>
+                          prev.includes(s.name)
+                            ? prev.filter((n) => n !== s.name)
+                            : [...prev, s.name]
+                        )
+                      }
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                        selected
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50'
+                      }`}
+                    >
+                      {selected ? `✓ ${s.name}` : s.name}
+                    </button>
+                  );
+                })}
+                {assignedStaffNames.length === 0 && (
+                  <span className="self-center px-1 text-xs text-amber-700">未割当</span>
+                )}
+              </div>
             </div>
 
             <div>
@@ -374,7 +394,8 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                         cleaningDate,
                         deadlineTime,
                         isSameDayTurnover,
-                        assignedStaffName,
+                        assignedStaffName:
+                          assignedStaffNames.length > 0 ? assignedStaffNames.join(', ') : '未割当',
                         status: 'verified',
                         rewardAmountJpy: Number(rewardAmountJpy) || 0,
                         checklist,
@@ -443,7 +464,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   const [cleaningDate, setCleaningDate] = useState('');
   const [deadlineTime, setDeadlineTime] = useState('16:00');
   const [isSameDayTurnover, setIsSameDayTurnover] = useState(false);
-  const [assignedStaffName, setAssignedStaffName] = useState('未割当');
+  const [assignedStaffNames, setAssignedStaffNames] = useState<string[]>([]);
   const [rewardAmountJpy, setRewardAmountJpy] = useState(5500);
   const [issueReport, setIssueReport] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -455,7 +476,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     setCleaningDate(initialDate || new Date().toISOString().slice(0, 10));
     setDeadlineTime('16:00');
     setIsSameDayTurnover(false);
-    setAssignedStaffName('未割当');
+    setAssignedStaffNames([]);
     setRewardAmountJpy(defaultRoom?.defaultCleaningRewardJpy ?? 5500);
     setIssueReport('');
   }, [isOpen, initialRoomId, initialDate, rooms]);
@@ -480,7 +501,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         cleaningDate,
         deadlineTime,
         isSameDayTurnover,
-        assignedStaffName,
+        assignedStaffName:
+          assignedStaffNames.length > 0 ? assignedStaffNames.join(', ') : '未割当',
         rewardAmountJpy: Number(rewardAmountJpy) || 0,
         issueReport,
       });
@@ -544,19 +566,37 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">担当スタッフ</label>
-              <select
-                value={assignedStaffName}
-                onChange={(e) => setAssignedStaffName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="未割当">未割当</option>
-                {staffList.map((s) => (
-                  <option key={s.id} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+              <label className="mb-1 block text-xs font-bold text-slate-700">
+                担当スタッフ（複数選択可）
+              </label>
+              <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                {staffList.map((s) => {
+                  const selected = assignedStaffNames.includes(s.name);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() =>
+                        setAssignedStaffNames((prev) =>
+                          prev.includes(s.name)
+                            ? prev.filter((n) => n !== s.name)
+                            : [...prev, s.name]
+                        )
+                      }
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                        selected
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50'
+                      }`}
+                    >
+                      {selected ? `✓ ${s.name}` : s.name}
+                    </button>
+                  );
+                })}
+                {assignedStaffNames.length === 0 && (
+                  <span className="self-center px-1 text-[11px] text-amber-700">未割当</span>
+                )}
+              </div>
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">報酬額（円）</label>

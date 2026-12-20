@@ -273,8 +273,18 @@ export function enrichTasks({ tasks, rooms, reservationsData, facilityId }) {
           (r.roomId === task.roomId || (r.roomCode && r.roomCode === task.roomCode))
       ) || null;
 
+    const assignedStaffNames =
+      Array.isArray(task.assignedStaffNames) && task.assignedStaffNames.length > 0
+        ? task.assignedStaffNames.filter((n) => n && n !== '未割当')
+        : String(task.assignedStaffName || '')
+            .split(/[,、&/]+/)
+            .map((n) => n.trim())
+            .filter((n) => n && n !== '未割当');
+
     return {
       ...task,
+      assignedStaffNames,
+      assignedStaffName: assignedStaffNames.length > 0 ? assignedStaffNames.join(', ') : '未割当',
       roomInfo: room
         ? {
             id: room.id,

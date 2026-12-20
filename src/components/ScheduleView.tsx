@@ -32,6 +32,16 @@ import {
 } from './StatusBadge';
 import { SpreadsheetImportBar } from './SpreadsheetImportBar';
 
+function getTaskStaffList(task: CleaningTask): string[] {
+  if (Array.isArray(task.assignedStaffNames) && task.assignedStaffNames.length > 0) {
+    return task.assignedStaffNames.filter((n) => n && n !== '未割当');
+  }
+  return String(task.assignedStaffName || '')
+    .split(/[,、&/]+/)
+    .map((n) => n.trim())
+    .filter((n) => n && n !== '未割当');
+}
+
 interface ScheduleViewProps {
   facilityId?: string;
   todayJst: string;
@@ -45,7 +55,7 @@ interface ScheduleViewProps {
   onToast?: (type: 'success' | 'error', message: string) => void;
   onQuickPatch: (
     taskId: string,
-    patch: Partial<{ assignedStaffName: string; status: TaskStatus }>
+    patch: Partial<{ assignedStaffName: string; assignedStaffNames: string[]; status: TaskStatus }>
   ) => Promise<void>;
   onSelectTask: (task: CleaningTask) => void;
   onOpenCreateModal: (initialRoomId?: string, initialDate?: string) => void;
@@ -102,8 +112,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       if (subView === 'daily' && dailyRangeMode === 'single_date' && t.cleaningDate !== selectedDate) {
         return false;
       }
-      if (filterStaff !== 'ALL' && (t.assignedStaffName || '未割当') !== filterStaff) {
-        return false;
+      if (filterStaff !== 'ALL') {
+        const assigned = getTaskStaffList(t);
+        if (filterStaff === '未割当') {
+          if (assigned.length > 0) return false;
+        } else if (!assigned.includes(filterStaff)) {
+          return false;
+        }
       }
       if (filterStatus !== 'ALL' && t.status !== filterStatus) {
         return false;
@@ -701,37 +716,47 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             </div>
                           </div>
 
-                          {/* Inline Controls */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <UserCheck className="h-4 w-4 text-slate-400" />
-                              <select
-                                aria-label={`${task.roomCode} 担当スタッフ`}
-                                value={task.assignedStaffName || '未割当'}
-                                onChange={(e) =>
-                                  onQuickPatch(task.id, { assignedStaffName: e.target.value })
-                                }
-                                className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold focus:border-indigo-500 focus:outline-none ${
-                                  !task.assignedStaffName || task.assignedStaffName === '未割当'
-                                    ? 'border-amber-300 bg-amber-50 text-amber-800'
-                                    : 'border-slate-300 bg-white text-slate-800'
-                                }`}
-                              >
-                                <option value="未割当">未割当</option>
-                                {staffList.map((s) => (
-                                  <option key={s.id} value={s.name}>
-                                    {s.name}
-                                  </option>
-                                ))}
-                                {task.assignedStaffName &&
-                                  task.assignedStaffName !== '未割当' &&
-                                  !staffList.some((s) => s.name === task.assignedStaffName) && (
-                                    <option value={task.assignedStaffName}>
-                                      {task.assignedStaffName}
-                                    </option>
-                                  )}
-                              </select>
+                          {/* Inline Controls: 1-tap multi-staff assignment (1-4 staff per room!) */}
+                          <div className="flex flex-col items-start gap-2 lg:items-end">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                                <UserCheck className="h-3.5 w-3.5 text-slate-400" />
+                                担当({getTaskStaffList(task).length}名):
+                              </span>
+                              {staffList.map((s) => {
+                                const currentList = getTaskStaffList(task);
+                                const selected = currentList.includes(s.name);
+                                return (
+                                  <button
+                                    key={s.id}
+                                    type="button"
+                                    onClick={() => {
+                                      const nextList = selected
+                                        ? currentList.filter((n) => n !== s.name)
+                                        : [...currentList, s.name];
+                                      onQuickPatch(task.id, {
+                                        assignedStaffNames: nextList,
+                                        assignedStaffName:
+                                          nextList.length > 0 ? nextList.join(', ') : '未割当',
+                                      });
+                                    }}
+                                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                                      selected
+                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                        : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50'
+                                    }`}
+                                  >
+                                    {selected ? `✓ ${s.name}` : s.name}
+                                  </button>
+                                );
+                              })}
+                              {getTaskStaffList(task).length === 0 && (
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                                  未割当
+                                </span>
+                              )}
                             </div>
+                            <div className="flex flex-wrap items-center gap-2">
 
                             <select
                               aria-label={`${task.roomCode} ステータス`}
@@ -755,6 +780,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             >
                               詳細・編集
                             </button>
+                            </div>
                           </div>
                         </div>
                       );

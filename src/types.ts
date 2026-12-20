@@ -135,6 +135,7 @@ export interface CleaningTask {
   deadlineTime: string;
   isSameDayTurnover: boolean;
   assignedStaffName: string;
+  assignedStaffNames?: string[];
   status: TaskStatus;
   rewardAmountJpy: number;
   checklist: ChecklistItem[];

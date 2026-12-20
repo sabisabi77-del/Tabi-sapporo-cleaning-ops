@@ -192,6 +192,7 @@ export async function patchCleaningTask(
     deadlineTime: string;
     isSameDayTurnover: boolean;
     assignedStaffName: string;
+    assignedStaffNames: string[];
     status: TaskStatus;
     rewardAmountJpy: number;
     checklist: ChecklistItem[];
@@ -537,5 +538,59 @@ export async function importReservationSheet(payload: {
   return requestJson('/api/reservations/import-sheet', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export interface ShiftNotifyConfig {
+  morningEnabled: boolean;
+  morningTime: string;
+  eveningEnabled: boolean;
+  eveningTime: string;
+  lastSentDates: Record<string, string>;
+}
+
+export interface ShiftNotifyPreview {
+  slot: 'morning' | 'evening';
+  date: string;
+  dateJp: string;
+  totalCleaningTasks: number;
+  unassignedCount: number;
+  totalCheckIns: number;
+  payloads: Array<{
+    groupId: string | null;
+    groupName: string;
+    memberNames: string[];
+    connected: boolean;
+    taskCount: number;
+    checkInCount: number;
+    message: string;
+  }>;
+}
+
+export async function fetchShiftNotifyConfig(): Promise<{
+  ok: boolean;
+  config: ShiftNotifyConfig;
+  previewMorning: ShiftNotifyPreview;
+  previewEvening: ShiftNotifyPreview;
+}> {
+  return requestJson('/api/line/shift-notify/config');
+}
+
+export async function updateShiftNotifyConfig(
+  patch: Partial<ShiftNotifyConfig>
+): Promise<{ ok: boolean; config: ShiftNotifyConfig }> {
+  return requestJson('/api/line/shift-notify/config', {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function testShiftNotifyToOwner(slot: 'morning' | 'evening'): Promise<{
+  ok: boolean;
+  error?: string;
+}> {
+  return requestJson('/api/line/shift-notify/test-owner', {
+    method: 'POST',
+    body: JSON.stringify({ slot }),
   });
 }

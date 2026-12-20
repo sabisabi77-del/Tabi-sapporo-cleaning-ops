@@ -55,6 +55,7 @@ import type {
   Room,
   StaffMember,
 } from '../types';
+import { ShiftNotifyControlPanel } from './ShiftNotifyControlPanel';
 
 interface QualityAuditViewProps {
   facilityId: string;
@@ -2089,11 +2090,20 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
       {/* =================================================================== */}
       {subTab === 'line' && (
         <div className="grid gap-5 lg:grid-cols-2">
+          {/* Scheduled 08:00 / 18:00 LINE Shift Notification Controls (Standby by default) */}
+          {region === 'sapporo' && (
+            <ShiftNotifyControlPanel
+              isSilentOwnerOnly={isSilentOwnerOnly}
+              onToast={onToast}
+            />
+          )}
+
           {/* LINE Bot Credentials & Group Bindings */}
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="flex items-center gap-2 text-sm font-black text-slate-900">
               <Link2 className="h-4 w-4 text-emerald-600" />
-              LINE Messaging API 接続設定（BoBos Ops AI）
+              LINE Messaging API 接続設定（
+              {region === 'sapporo' ? 'tabitabi 札幌清掃AI' : 'BoBos Ops AI'}）
             </h3>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">

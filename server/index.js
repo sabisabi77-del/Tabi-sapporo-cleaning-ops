@@ -21,6 +21,7 @@ import {
   loadReservations,
   loadRooms,
   loadSheetSyncConfig,
+  loadShiftNotifyConfig,
   loadStaffConfig,
   saveBase64DataUrl,
   saveCleaningTasks,
@@ -32,6 +33,7 @@ import {
   saveQualityStandards,
   saveReservations,
   saveSheetSyncConfig,
+  saveShiftNotifyConfig,
   saveStaffConfig,
   toFacilityLocalIsoString,
   toJstIsoString,
@@ -63,6 +65,11 @@ import {
   parseSapporoSpreadsheetCsv,
   parseSapporoSpreadsheetXlsx,
 } from './sheetImporter.js';
+import {
+  buildShiftNotificationPayloads,
+  runScheduledShiftNotificationsIfDue,
+  sendShiftNotificationPreviewToOwner,
+} from './shiftNotifier.js';
 import {
   authMiddleware,
   authenticateLogin,
@@ -629,6 +636,13 @@ app.post('/api/cleaning-tasks', async (req, res) => {
     }
     const id = `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
 
+    const staffNamesList = Array.isArray(req.body?.assignedStaffNames)
+      ? req.body.assignedStaffNames.map((n) => String(n).trim()).filter((n) => n && n !== '未割当')
+      : String(req.body?.assignedStaffName || '')
+          .split(/[,、&/]+/)
+          .map((n) => n.trim())
+          .filter((n) => n && n !== '未割当');
+
     const newTask = {
       id,
       facilityId,
@@ -638,7 +652,8 @@ app.post('/api/cleaning-tasks', async (req, res) => {
       cleaningDate,
       deadlineTime: String(req.body?.deadlineTime || (isSameDayTurnover ? '15:00' : '16:00')),
       isSameDayTurnover,
-      assignedStaffName: String(req.body?.assignedStaffName || '未割当').trim() || '未割当',
+      assignedStaffNames: staffNamesList,
+      assignedStaffName: staffNamesList.length > 0 ? staffNamesList.join(', ') : '未割当',
       status: VALID_STATUSES.has(req.body?.status) ? req.body.status : 'scheduled',
       rewardAmountJpy:
         typeof req.body?.rewardAmountJpy === 'number' && req.body.rewardAmountJpy >= 0
@@ -713,6 +728,30 @@ app.patch('/api/cleaning-tasks/:id', async (req, res) => {
       nextCompletedAt = body.completedAt;
     }
 
+    let nextAssignedStaffPatch = {};
+    if (Array.isArray(body.assignedStaffNames)) {
+      const cleanedList = Array.from(
+        new Set(body.assignedStaffNames.map((n) => String(n).trim()).filter((n) => n && n !== '未割当'))
+      );
+      nextAssignedStaffPatch = {
+        assignedStaffNames: cleanedList,
+        assignedStaffName: cleanedList.length > 0 ? cleanedList.join(', ') : '未割当',
+      };
+    } else if (body.assignedStaffName !== undefined) {
+      const cleanedList = Array.from(
+        new Set(
+          String(body.assignedStaffName)
+            .split(/[,、&/]+/)
+            .map((n) => n.trim())
+            .filter((n) => n && n !== '未割当')
+        )
+      );
+      nextAssignedStaffPatch = {
+        assignedStaffNames: cleanedList,
+        assignedStaffName: cleanedList.length > 0 ? cleanedList.join(', ') : '未割当',
+      };
+    }
+
     const updated = {
       ...current,
       ...(body.cleaningDate !== undefined ? { cleaningDate: String(body.cleaningDate) } : {}),
@@ -720,9 +759,7 @@ app.patch('/api/cleaning-tasks/:id', async (req, res) => {
       ...(body.isSameDayTurnover !== undefined
         ? { isSameDayTurnover: Boolean(body.isSameDayTurnover) }
         : {}),
-      ...(body.assignedStaffName !== undefined
-        ? { assignedStaffName: String(body.assignedStaffName).trim() || '未割当' }
-        : {}),
+      ...nextAssignedStaffPatch,
       status: nextStatus,
       ...(body.rewardAmountJpy !== undefined
         ? { rewardAmountJpy: Math.max(0, Number(body.rewardAmountJpy) || 0) }
@@ -1136,6 +1173,52 @@ app.post('/api/line/test-owner-dm', async (_req, res) => {
       '✅【tabitabiLife 札幌 オーナー専用LINE通知テスト】\n札幌清掃システムからの個人LINE通知テストです（スタッフグループLINEへは自動送信されません）。'
     );
     res.json(dmRes);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/line/shift-notify/config', async (_req, res) => {
+  try {
+    const [config, previewMorning, previewEvening] = await Promise.all([
+      loadShiftNotifyConfig(),
+      buildShiftNotificationPayloads({ slot: 'morning' }),
+      buildShiftNotificationPayloads({ slot: 'evening' }),
+    ]);
+    res.json({ ok: true, config, previewMorning, previewEvening });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.patch('/api/line/shift-notify/config', async (req, res) => {
+  try {
+    const curr = await loadShiftNotifyConfig();
+    const body = req.body || {};
+    const next = {
+      ...curr,
+      ...(typeof body.morningEnabled === 'boolean' ? { morningEnabled: body.morningEnabled } : {}),
+      ...(typeof body.morningTime === 'string' && /^\d{2}:\d{2}$/.test(body.morningTime)
+        ? { morningTime: body.morningTime }
+        : {}),
+      ...(typeof body.eveningEnabled === 'boolean' ? { eveningEnabled: body.eveningEnabled } : {}),
+      ...(typeof body.eveningTime === 'string' && /^\d{2}:\d{2}$/.test(body.eveningTime)
+        ? { eveningTime: body.eveningTime }
+        : {}),
+    };
+    await saveShiftNotifyConfig(next);
+    res.json({ ok: true, config: next });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/line/shift-notify/test-owner', async (req, res) => {
+  try {
+    const slot = req.body?.slot === 'evening' ? 'evening' : 'morning';
+    const targetDate = req.body?.targetDate ? String(req.body.targetDate) : null;
+    const result = await sendShiftNotificationPreviewToOwner({ slot, targetDate });
+    res.json(result);
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -2290,6 +2373,12 @@ async function runScheduledDailyAuditsIfDue() {
 }
 
 setInterval(runScheduledDailyAuditsIfDue, 5 * 60 * 1000);
+// Scheduled 08:00 (today) & 18:00 (tomorrow) LINE shift notifications — strictly STANDBY until explicitly enabled
+setInterval(() => {
+  runScheduledShiftNotificationsIfDue().catch((err) =>
+    console.warn('[ShiftNotifier] Error:', err.message)
+  );
+}, 60 * 1000);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`[Tabee 02 Sapporo Cleaning API] Running on http://localhost:${PORT}`);

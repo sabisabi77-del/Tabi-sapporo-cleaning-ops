@@ -101,25 +101,38 @@ export const CleanerMobileView: React.FC<CleanerMobileViewProps> = ({
     setCapturedPhotos([]);
   }, [activeTask?.id]);
 
+  const getNames = (t: CleaningTask): string[] => {
+    if (Array.isArray(t.assignedStaffNames) && t.assignedStaffNames.length > 0) {
+      return t.assignedStaffNames.filter((n) => n && n !== '未割当');
+    }
+    return String(t.assignedStaffName || '')
+      .split(/[,、&/]+/)
+      .map((n) => n.trim())
+      .filter((n) => n && n !== '未割当');
+  };
+
   const staffTaskCounts = useMemo(() => {
     const map = new Map<string, { pending: number; sameDay: number; done: number }>();
     for (const t of tasks) {
-      const name = t.assignedStaffName || '未割当';
-      const curr = map.get(name) || { pending: 0, sameDay: 0, done: 0 };
-      if (t.status === 'completed' || t.status === 'verified') {
-        curr.done += 1;
-      } else {
-        curr.pending += 1;
-        if (t.isSameDayTurnover) curr.sameDay += 1;
+      const names = getNames(t);
+      const targets = names.length > 0 ? names : ['未割当'];
+      for (const name of targets) {
+        const curr = map.get(name) || { pending: 0, sameDay: 0, done: 0 };
+        if (t.status === 'completed' || t.status === 'verified') {
+          curr.done += 1;
+        } else {
+          curr.pending += 1;
+          if (t.isSameDayTurnover) curr.sameDay += 1;
+        }
+        map.set(name, curr);
       }
-      map.set(name, curr);
     }
     return map;
   }, [tasks]);
 
   const myTasks = useMemo(() => {
     if (!selectedStaff) return [];
-    return tasks.filter((t) => t.assignedStaffName === selectedStaff);
+    return tasks.filter((t) => getNames(t).includes(selectedStaff));
   }, [tasks, selectedStaff]);
 
   const visibleTasks = useMemo(() => {

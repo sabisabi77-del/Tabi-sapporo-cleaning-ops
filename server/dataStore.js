@@ -119,6 +119,7 @@ export const DATA_PATHS = {
   dailyShifts: path.join(LOCAL_DATA_DIR, 'daily_shifts.json'),
   ownerAlerts: path.join(LOCAL_DATA_DIR, 'owner_alerts.json'),
   sheetSyncConfig: path.join(LOCAL_DATA_DIR, 'sheet_sync_config.json'),
+  shiftNotifyConfig: path.join(LOCAL_DATA_DIR, 'shift_notify_config.json'),
 };
 
 const writeQueues = new Map();
@@ -267,6 +268,20 @@ export async function loadSheetSyncConfig() {
 
 export async function saveSheetSyncConfig(cfg) {
   return writeJsonSafe(DATA_PATHS.sheetSyncConfig, cfg);
+}
+
+export async function loadShiftNotifyConfig() {
+  return readJsonFile(DATA_PATHS.shiftNotifyConfig, {
+    morningEnabled: false,
+    morningTime: '08:00',
+    eveningEnabled: false,
+    eveningTime: '18:00',
+    lastSentDates: {},
+  });
+}
+
+export async function saveShiftNotifyConfig(cfg) {
+  return writeJsonSafe(DATA_PATHS.shiftNotifyConfig, cfg);
 }
 
 export async function loadCleaningTasks() {

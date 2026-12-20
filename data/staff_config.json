@@ -3,7 +3,7 @@
     {
       "id": "STF-001",
       "name": "佐藤ゆうじ",
-      "aliases": ["佐藤ゆうじ", "佐藤", "ゆうじ"],
+      "aliases": ["佐藤ゆうじ", "佐藤", "ゆうじ", "Yuji", "yuji"],
       "phone": "",
       "areaFocus": "札幌エリア（AMSタワー・中島公園・南6条）",
       "facilityIds": ["tabitabi-sapporo"],
@@ -16,7 +16,7 @@
     {
       "id": "STF-002",
       "name": "岡本幸子",
-      "aliases": ["岡本幸子", "岡本", "幸子"],
+      "aliases": ["岡本幸子", "岡本", "幸子", "さっち", "Sachi", "Sacchi"],
       "phone": "",
       "areaFocus": "札幌エリア（シフト割当・検品リーダー）",
       "facilityIds": ["tabitabi-sapporo"],
@@ -29,7 +29,7 @@
     {
       "id": "STF-003",
       "name": "廣内 敏明",
-      "aliases": ["廣内 敏明", "廣内敏明", "広内敏明", "敏明", "廣内", "広内"],
+      "aliases": ["廣内 敏明", "廣内敏明", "広内敏明", "敏明", "廣内", "広内", "Hiro", "hiro"],
       "phone": "",
       "areaFocus": "札幌エリア（AMSタワー・中島公園・南6条）",
       "facilityIds": ["tabitabi-sapporo"],
@@ -42,7 +42,7 @@
     {
       "id": "STF-004",
       "name": "廣内 美穂",
-      "aliases": ["廣内 美穂", "廣内美穂", "広内美穂", "美穂", "廣内", "広内"],
+      "aliases": ["廣内 美穂", "廣内美穂", "広内美穂", "美穂", "廣内", "広内", "Hiro", "hiro"],
       "phone": "",
       "areaFocus": "札幌エリア（AMSタワー・中島公園・南6条）",
       "facilityIds": ["tabitabi-sapporo"],
