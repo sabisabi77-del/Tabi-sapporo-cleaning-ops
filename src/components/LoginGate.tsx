@@ -83,9 +83,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 }`}
               >
                 <UserCheck className="h-5 w-5" />
-                <span className="text-[11px] font-black">現場リーダー</span>
+                <span className="text-[11px] font-black">
+                  {region === 'bali' ? '現場リーダー' : 'シフト管理'}
+                </span>
                 <span className="text-[10px] opacity-75">
-                  {region === 'bali' ? 'Erna等' : '検品担当'}
+                  {region === 'bali' ? 'Erna等' : '岡本幸子'}
                 </span>
               </button>
 
@@ -99,8 +101,10 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 }`}
               >
                 <Smartphone className="h-5 w-5" />
-                <span className="text-[11px] font-black">清掃スタッフ</span>
-                <span className="text-[10px] opacity-75">スマホ報告のみ</span>
+                <span className="text-[11px] font-black">清掃メンバー</span>
+                <span className="text-[10px] opacity-75">
+                  {region === 'bali' ? 'スマホ報告のみ' : 'シフト確認・報告'}
+                </span>
               </button>
             </div>
           </div>

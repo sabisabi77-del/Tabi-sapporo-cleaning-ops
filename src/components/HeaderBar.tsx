@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarDays,
   Camera,
+  Link2,
   LogOut,
   RefreshCw,
   Smartphone,
@@ -60,16 +61,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     ? [
         {
           id: 'cleaner',
-          label: '現場スマホモード',
-          shortLabel: 'スマホ現場',
+          label: region === 'sapporo' ? '清掃シフト＆完了報告' : '現場スマホモード',
+          shortLabel: 'シフト報告',
           icon: Smartphone,
         },
       ]
     : [
         {
           id: 'schedule',
-          label: '運営スケジュール表',
-          shortLabel: 'スケジュール',
+          label: region === 'sapporo' ? '清掃シフト表（割当）' : '運営スケジュール表',
+          shortLabel: 'シフト表',
           icon: CalendarDays,
           badge:
             issueCount > 0 ? issueCount : sameDayPendingCount > 0 ? sameDayPendingCount : undefined,
@@ -77,15 +78,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         },
         {
           id: 'quality',
-          label: '1日集計・検品＆AI採点',
-          shortLabel: '1日集計・AI',
+          label: region === 'sapporo' ? '写真漏れチェック' : '1日集計・検品＆AI採点',
+          shortLabel: region === 'sapporo' ? '写真チェック' : '1日集計・AI',
           icon: Camera,
           badge: pendingPhotoCount > 0 ? pendingPhotoCount : undefined,
           badgeTone: 'red',
         },
         {
           id: 'cleaner',
-          label: '現場スマホモード',
+          label: region === 'sapporo' ? '清掃員シフト画面' : '現場スマホモード',
           shortLabel: 'スマホ現場',
           icon: Smartphone,
         },
@@ -96,6 +97,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 label: region === 'sapporo' ? '月次報酬・CSV集計' : '月次シフト・評価・報酬表',
                 shortLabel: '月次表',
                 icon: Wallet,
+              },
+              {
+                id: 'line_settings' as AppMode,
+                label: 'LINE接続＆メンバー',
+                shortLabel: 'LINE設定',
+                icon: Link2,
               },
             ]
           : []),

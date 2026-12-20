@@ -65,6 +65,7 @@ interface QualityAuditViewProps {
   groupedStaffByFacility?: Record<string, StaffMember[]>;
   isAdmin?: boolean;
   region?: 'bali' | 'sapporo';
+  forcedSubTab?: 'audit' | 'inbox' | 'standards' | 'line';
   onRefreshAll: () => Promise<void>;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
@@ -87,10 +88,21 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
   groupedStaffByFacility,
   isAdmin = true,
   region = 'bali',
+  forcedSubTab,
   onRefreshAll,
   onToast,
 }) => {
-  const [subTab, setSubTab] = useState<'audit' | 'inbox' | 'standards' | 'line'>('audit');
+  const [subTab, setSubTab] = useState<'audit' | 'inbox' | 'standards' | 'line'>(
+    forcedSubTab || (region === 'sapporo' ? 'inbox' : 'audit')
+  );
+
+  useEffect(() => {
+    if (forcedSubTab) {
+      setSubTab(forcedSubTab);
+    } else if (region === 'sapporo' && subTab === 'line') {
+      setSubTab('inbox');
+    }
+  }, [forcedSubTab, region]);
 
   // Photo inbox state
   const [sessions, setSessions] = useState<PhotoReportSession[]>([]);
@@ -100,13 +112,17 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
   // Evaluation form state for selected session
   const [evalRoomId, setEvalRoomId] = useState<string>('');
   const [evalStaffNames, setEvalStaffNames] = useState<string[]>([]);
-  const [evalDoubleChecker, setEvalDoubleChecker] = useState<string>('Erna');
+  const [evalDoubleChecker, setEvalDoubleChecker] = useState<string>(
+    region === 'sapporo' ? '岡本幸子' : 'Erna'
+  );
   const [evalCleaningType, setEvalCleaningType] = useState<string>('checkout');
   const [evalGasVerified, setEvalGasVerified] = useState<boolean>(false);
   const [checkedAngles, setCheckedAngles] = useState<string[]>([]);
   const [criteriaScores, setCriteriaScores] = useState<Record<string, number>>({});
   const [evalStars, setEvalStars] = useState<number>(4);
-  const [inspectorName, setInspectorName] = useState<string>('Erna');
+  const [inspectorName, setInspectorName] = useState<string>(
+    region === 'sapporo' ? '岡本幸子' : 'Erna'
+  );
   const [evalComment, setEvalComment] = useState<string>('');
   const [savingEval, setSavingEval] = useState(false);
 
@@ -567,72 +583,116 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
         </button>
       </div>
 
-      {/* Sub-navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
-          <button
-            type="button"
-            onClick={() => setSubTab('audit')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-              subTab === 'audit' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
-            }`}
-          >
-            <Sparkles className="h-4 w-4" />
-            1日集計ボード＆AI採点
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('inbox')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-              subTab === 'inbox' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
-            }`}
-          >
-            <Camera className="h-4 w-4" />
-            LINE写真検品＆評価
-            {pendingReviewCount > 0 && (
-              <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-black text-white">
-                {pendingReviewCount}
-              </span>
+      {/* Sub-navigation (hidden when forced directly into LINE Settings tab) */}
+      {!forcedSubTab && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
+            {region === 'sapporo' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('inbox')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    subTab === 'inbox' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  <Camera className="h-4 w-4" />
+                  写真チェック（清掃・セッティング漏れ確認）
+                  {pendingReviewCount > 0 && (
+                    <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                      {pendingReviewCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('standards')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    subTab === 'standards' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  <Sliders className="h-4 w-4" />
+                  23室お手本写真・チェック項目
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('audit')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    subTab === 'audit' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  本日の23室完了ボード
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('audit')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    subTab === 'audit' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  1日集計ボード＆AI採点
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('inbox')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    subTab === 'inbox' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  <Camera className="h-4 w-4" />
+                  LINE写真検品＆評価
+                  {pendingReviewCount > 0 && (
+                    <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                      {pendingReviewCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('standards')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    subTab === 'standards' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  <Sliders className="h-4 w-4" />
+                  評価基準＆部屋別セットアップ
+                </button>
+              </>
             )}
-          </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setSubTab('line')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                  subTab === 'line' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                }`}
+              >
+                <Link2 className="h-4 w-4" />
+                LINE接続＆メンバー登録
+                {pendingLineMembersCount > 0 && (
+                  <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-black text-white">
+                    +{pendingLineMembersCount}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
+
           <button
             type="button"
-            onClick={() => setSubTab('standards')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-              subTab === 'standards' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
-            }`}
+            onClick={() => loadAllQualityData()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
           >
-            <Sliders className="h-4 w-4" />
-            評価基準＆部屋別セットアップ
+            <RefreshCw className="h-3.5 w-3.5" />
+            最新を受信
           </button>
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setSubTab('line')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                subTab === 'line' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
-              }`}
-            >
-              <Link2 className="h-4 w-4" />
-              LINE接続＆メンバー登録
-              {pendingLineMembersCount > 0 && (
-                <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-black text-white">
-                  +{pendingLineMembersCount}
-                </span>
-              )}
-            </button>
-          )}
         </div>
-
-        <button
-          type="button"
-          onClick={() => loadAllQualityData()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          最新を受信
-        </button>
-      </div>
+      )}
 
       {/* =================================================================== */}
       {/* TAB 1: LINE PHOTO INSPECTION & STAFF EVALUATION                     */}
@@ -1062,125 +1122,218 @@ export const QualityAuditView: React.FC<QualityAuditViewProps> = ({
                     </div>
                   )}
 
-                  {/* Evaluation Criteria Sliders */}
-                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="flex items-center gap-1.5 text-sm font-black text-slate-900">
-                        <Award className="h-4 w-4 text-indigo-600" />
-                        清掃クオリティ採点
-                      </h4>
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((n) => (
+                  {/* Evaluation / Omission Check Section */}
+                  {region === 'sapporo' ? (
+                    <div className="space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="flex items-center gap-1.5 text-sm font-black text-slate-900">
+                          <ClipboardCheck className="h-4 w-4 text-sky-600" />
+                          清掃・セッティング漏れチェック（写真確認）
+                        </h4>
+                        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200">
+                          漏れ・不備がないかを確認
+                        </span>
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 text-[11px] font-bold text-slate-600">
+                          気になる漏れ・確認事項があればタップしてメモに追加：
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[
+                            'ベッドメイク・シーツシワ',
+                            'タオル人数分・配置漏れ',
+                            'バス・トイレ・髪の毛',
+                            'アメニティ・ペーパー補充漏れ',
+                            'キッチン・冷蔵庫・食器',
+                            'ゴミ回収・分別袋セット',
+                            '忘れ物・鍵・照明/エアコン消し忘れ',
+                          ].map((chip) => (
                             <button
-                              key={n}
+                              key={chip}
                               type="button"
-                              onClick={() => setEvalStars(n)}
-                              className="p-0.5"
+                              onClick={() =>
+                                setEvalComment((prev) =>
+                                  prev.includes(chip)
+                                    ? prev
+                                    : prev
+                                      ? `${prev} / ${chip}`
+                                      : chip
+                                )
+                              }
+                              className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
                             >
-                              <Star
-                                className={`h-5 w-5 ${
-                                  n <= evalStars
-                                    ? 'fill-amber-400 text-amber-400'
-                                    : 'text-slate-300'
-                                }`}
-                              />
+                              + {chip}
                             </button>
                           ))}
                         </div>
-                        <span className="rounded-xl bg-indigo-600 px-3 py-1 text-base font-black text-white">
-                          {computedTotalScore} / 100点
-                        </span>
+                      </div>
+
+                      <div className="grid gap-2.5 sm:grid-cols-3">
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                            写真確認者
+                          </label>
+                          <input
+                            type="text"
+                            value={inspectorName}
+                            onChange={(e) => setInspectorName(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                            清掃・セッティング漏れメモ（任意）
+                          </label>
+                          <input
+                            type="text"
+                            value={evalComment}
+                            onChange={(e) => setEvalComment(e.target.value)}
+                            placeholder="例：バスタオルが2名分のみ。次INは4名のため2セット追加確認"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          disabled={savingEval}
+                          onClick={() => handleSaveEvaluation('rework_needed', false)}
+                          className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                        >
+                          ⚠️ 漏れ・要確認ありで記録
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingEval}
+                          onClick={() => handleSaveEvaluation('reviewed', false)}
+                          className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          ✅ 漏れなし・確認OKで保存
+                        </button>
                       </div>
                     </div>
-
-                    <div className="space-y-2.5">
-                      {(standards?.criteria || []).map((c) => {
-                        const val = criteriaScores[c.id] ?? 0;
-                        return (
-                          <div
-                            key={c.id}
-                            className="rounded-xl border border-slate-200 bg-white p-3"
-                          >
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="font-bold text-slate-800">{c.label}</span>
-                              <span className="font-black text-indigo-700">
-                                {val} / {c.maxPoints}点
-                              </span>
-                            </div>
-                            <p className="mt-0.5 text-[11px] text-slate-500">{c.guide}</p>
-                            <input
-                              type="range"
-                              min={0}
-                              max={c.maxPoints}
-                              value={val}
-                              onChange={(e) =>
-                                setCriteriaScores((prev) => ({
-                                  ...prev,
-                                  [c.id]: Number(e.target.value),
-                                }))
-                              }
-                              className="mt-2 w-full accent-indigo-600"
-                            />
+                  ) : (
+                    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="flex items-center gap-1.5 text-sm font-black text-slate-900">
+                          <Award className="h-4 w-4 text-indigo-600" />
+                          清掃クオリティ採点
+                        </h4>
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-0.5">
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() => setEvalStars(n)}
+                                className="p-0.5"
+                              >
+                                <Star
+                                  className={`h-5 w-5 ${
+                                    n <= evalStars
+                                      ? 'fill-amber-400 text-amber-400'
+                                      : 'text-slate-300'
+                                  }`}
+                                />
+                              </button>
+                            ))}
                           </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="grid gap-2.5 sm:grid-cols-3">
-                      <div>
-                        <label className="mb-1 block text-[11px] font-bold text-slate-600">
-                          検品・評価者
-                        </label>
-                        <input
-                          type="text"
-                          value={inspectorName}
-                          onChange={(e) => setInspectorName(e.target.value)}
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
-                        />
+                          <span className="rounded-xl bg-indigo-600 px-3 py-1 text-base font-black text-white">
+                            {computedTotalScore} / 100点
+                          </span>
+                        </div>
                       </div>
-                      <div className="sm:col-span-2">
-                        <label className="mb-1 block text-[11px] font-bold text-slate-600">
-                          スタッフへのフィードバック・改善メモ
-                        </label>
-                        <input
-                          type="text"
-                          value={evalComment}
-                          onChange={(e) => setEvalComment(e.target.value)}
-                          placeholder="例：ベッドメイク完璧！テラスの落ち葉だけ次回チェックお願いします"
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
-                        />
+
+                      <div className="space-y-2.5">
+                        {(standards?.criteria || []).map((c) => {
+                          const val = criteriaScores[c.id] ?? 0;
+                          return (
+                            <div
+                              key={c.id}
+                              className="rounded-xl border border-slate-200 bg-white p-3"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-xs">
+                                <span className="font-bold text-slate-800">{c.label}</span>
+                                <span className="font-black text-indigo-700">
+                                  {val} / {c.maxPoints}点
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-[11px] text-slate-500">{c.guide}</p>
+                              <input
+                                type="range"
+                                min={0}
+                                max={c.maxPoints}
+                                value={val}
+                                onChange={(e) =>
+                                  setCriteriaScores((prev) => ({
+                                    ...prev,
+                                    [c.id]: Number(e.target.value),
+                                  }))
+                                }
+                                className="mt-2 w-full accent-indigo-600"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="grid gap-2.5 sm:grid-cols-3">
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                            検品・評価者
+                          </label>
+                          <input
+                            type="text"
+                            value={inspectorName}
+                            onChange={(e) => setInspectorName(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                            スタッフへのフィードバック・改善メモ
+                          </label>
+                          <input
+                            type="text"
+                            value={evalComment}
+                            onChange={(e) => setEvalComment(e.target.value)}
+                            placeholder="例：ベッドメイク完璧！テラスの落ち葉だけ次回チェックお願いします"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          disabled={savingEval}
+                          onClick={() => handleSaveEvaluation('rework_needed', false)}
+                          className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                        >
+                          🔄 要手直しで記録
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingEval}
+                          onClick={() => handleSaveEvaluation('reviewed', false)}
+                          className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+                        >
+                          ✅ 評価を保存
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingEval}
+                          onClick={() => handleSaveEvaluation('reviewed', true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                          評価保存＋LINE通知
+                        </button>
                       </div>
                     </div>
-
-                    <div className="flex flex-wrap justify-end gap-2 pt-2">
-                      <button
-                        type="button"
-                        disabled={savingEval}
-                        onClick={() => handleSaveEvaluation('rework_needed', false)}
-                        className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
-                      >
-                        🔄 要手直しで記録
-                      </button>
-                      <button
-                        type="button"
-                        disabled={savingEval}
-                        onClick={() => handleSaveEvaluation('reviewed', false)}
-                        className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
-                      >
-                        ✅ 評価を保存
-                      </button>
-                      <button
-                        type="button"
-                        disabled={savingEval}
-                        onClick={() => handleSaveEvaluation('reviewed', true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
-                      >
-                        <Send className="h-3.5 w-3.5" />
-                        評価保存＋LINE通知
-                      </button>
-                    </div>
-                  </div>
+                  )}
                 </div>
               )}
             </div>

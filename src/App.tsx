@@ -35,8 +35,14 @@ function getInitialMode(region: 'bali' | 'sapporo', role?: AuthUser['role']): Ap
   if (role === 'cleaner') return 'cleaner';
   const params = new URLSearchParams(window.location.search);
   const m = params.get('mode');
-  if (m === 'cleaner' || m === 'rewards' || m === 'schedule' || m === 'quality') {
-    if (m === 'rewards' && role === 'manager') return 'quality';
+  if (
+    m === 'cleaner' ||
+    m === 'rewards' ||
+    m === 'schedule' ||
+    m === 'quality' ||
+    m === 'line_settings'
+  ) {
+    if ((m === 'rewards' || m === 'line_settings') && role === 'manager') return 'schedule';
     return m;
   }
   return region === 'sapporo' ? 'schedule' : 'quality';
@@ -378,6 +384,7 @@ export function App() {
           </div>
         ) : mode === 'schedule' && authUser?.role !== 'cleaner' ? (
           <ScheduleView
+            facilityId={facilityId}
             todayJst={todayJst}
             rooms={rooms}
             tasks={tasks}
@@ -385,13 +392,15 @@ export function App() {
             syncStatus={syncStatus}
             isSyncing={isSyncing}
             onSync={handleSync}
+            onRefreshAll={() => loadAllData(facilityId)}
+            onToast={showToast}
             onQuickPatch={handleQuickPatch}
             onSelectTask={setSelectedTask}
             onOpenCreateModal={(roomId, date) =>
               setCreateModalState({ isOpen: true, roomId, date })
             }
           />
-        ) : mode === 'quality' && authUser?.role !== 'cleaner' ? (
+        ) : (mode === 'quality' || mode === 'line_settings') && authUser?.role !== 'cleaner' ? (
           <QualityAuditView
             facilityId={facilityId}
             facilities={facilities}
@@ -401,6 +410,7 @@ export function App() {
             groupedStaffByFacility={staffConfig.groupedByFacility}
             isAdmin={!authUser || authUser.role === 'admin'}
             region={region}
+            forcedSubTab={mode === 'line_settings' ? 'line' : undefined}
             onRefreshAll={() => loadAllData(facilityId)}
             onToast={showToast}
           />

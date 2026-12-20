@@ -78,7 +78,7 @@ export function authenticateLogin({ role, password, name }) {
     const user = {
       role: 'manager',
       displayName:
-        String(name || (REGION === 'bali' ? 'Erna（Echoマネージャー）' : '現場マネージャー')).trim(),
+        String(name || (REGION === 'bali' ? 'Erna（Echoマネージャー）' : '岡本幸子（シフト管理リーダー）')).trim(),
       region: REGION,
       allowedFacilities: managerFacs.filter((f) => allowedRegionFacilities.includes(f)),
     };

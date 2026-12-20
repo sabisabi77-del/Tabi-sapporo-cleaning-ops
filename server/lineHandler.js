@@ -202,22 +202,45 @@ export async function replyLineMessage(replyToken, text) {
   return { ok: res.ok };
 }
 
+function normalizeJpText(text) {
+  return String(text || '')
+    .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/\u3000/g, ' ')
+    .trim();
+}
+
 export function detectRoomFromText(text, rooms) {
-  const cleaned = String(text || '').trim();
+  const cleaned = normalizeJpText(text);
   if (!cleaned || !Array.isArray(rooms) || rooms.length === 0) return null;
 
   const upper = cleaned.toUpperCase();
-  // Exact roomCode match first (e.g., B1-V3, EC-V12, A703)
+  const compact = upper.replace(/[\s\-_]+/g, '');
+
+  // 1. Exact or compact roomCode match (e.g., PA1001, S6 1003 / S6-1003, A703, AT2201)
   for (const r of rooms) {
-    if (upper.includes(r.roomCode.toUpperCase())) return r;
+    const codeUpper = String(r.roomCode || '').toUpperCase();
+    const codeCompact = codeUpper.replace(/[\s\-_]+/g, '');
+    if (upper.includes(codeUpper) || (codeCompact && compact.includes(codeCompact))) {
+      return r;
+    }
   }
-  // Villa / Room number pattern: "Villa 3", "V3", "V7's", "Room no 14", "Room 2", "3号", "部屋3"
+
+  // 2. Match 3-to-4-digit Japanese apartment room numbers (e.g., 703, 1001, 1003, 2201, 3307号室)
+  for (const r of rooms) {
+    const num = String(r.roomNumber || '').trim();
+    if (/^\d{3,4}$/.test(num)) {
+      const re = new RegExp(`(?<!\\d)${num}(?!\\d)`);
+      if (re.test(cleaned)) return r;
+    }
+  }
+
+  // 3. Fallback: Villa / Room number pattern
   const villaMatch = cleaned.match(
-    /(?:villa|vila|v|room|部屋|ヴィラ)(?:\s*(?:no\.?|number|#))?[\s\-_#]*(\d{1,2})\b/i
+    /(?:villa|vila|v|room|部屋|ヴィラ)(?:\s*(?:no\.?|number|#))?[\s\-_#]*(\d{1,4})\b/i
   );
   const numCandidate = villaMatch
     ? villaMatch[1]
-    : cleaned.match(/^\s*(\d{1,2})\s*$/)?.[1] || null;
+    : cleaned.match(/^\s*(\d{1,4})\s*$/)?.[1] || null;
   if (numCandidate) {
     const targetLabel = `villa ${numCandidate}`;
     const found = rooms.find(
@@ -243,9 +266,10 @@ export function detectPhaseFromText(text) {
 }
 
 export function detectAllStaffNamesFromText(text, staffConfig, facilityId) {
-  const cleaned = String(text || '').trim();
+  const cleaned = normalizeJpText(text);
   if (!cleaned) return [];
   const lower = cleaned.toLowerCase();
+  const compactLower = lower.replace(/\s+/g, '');
   const candidates = (staffConfig?.staff || []).filter(
     (s) =>
       !facilityId ||
@@ -253,19 +277,70 @@ export function detectAllStaffNamesFromText(text, staffConfig, facilityId) {
       s.facilityIds.length === 0 ||
       s.facilityIds.includes(facilityId)
   );
-  const matchedWithPos = [];
+
+  const getTerms = (s) =>
+    Array.from(
+      new Set(
+        [
+          String(s.name || '').trim(),
+          String(s.name || '').replace(/[\s\u3000]+/g, ''),
+          ...(Array.isArray(s.aliases) ? s.aliases : []),
+        ]
+          .map((t) => normalizeJpText(t).toLowerCase())
+          .filter((t) => t && t.length >= 2)
+      )
+    );
+
+  // Count how many staff share each normalized compact term (e.g., shared surname "廣内")
+  const termCounts = new Map();
   for (const s of candidates) {
-    const nameLower = String(s.name || '').trim().toLowerCase();
-    if (nameLower.length < 2) continue;
-    const escaped = nameLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i');
-    const m = regex.exec(lower);
-    if (m) {
-      matchedWithPos.push({ staff: s, index: m.index });
+    const seenForStaff = new Set();
+    for (const term of getTerms(s)) {
+      const key = term.replace(/\s+/g, '');
+      if (!seenForStaff.has(key)) {
+        seenForStaff.add(key);
+        termCounts.set(key, (termCounts.get(key) || 0) + 1);
+      }
     }
   }
-  matchedWithPos.sort((a, b) => a.index - b.index);
-  return matchedWithPos.map((item) => item.staff);
+
+  const findMatches = (allowShared) => {
+    const matchedWithPos = [];
+    for (const s of candidates) {
+      let bestIndex = -1;
+      for (const term of getTerms(s)) {
+        const key = term.replace(/\s+/g, '');
+        const isShared = (termCounts.get(key) || 0) > 1;
+        if (!allowShared && isShared) continue;
+        if (allowShared && !isShared) continue;
+
+        const isAsciiOnly = /^[a-z0-9\s]+$/.test(term);
+        if (isAsciiOnly) {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i');
+          const m = regex.exec(lower);
+          if (m && (bestIndex === -1 || m.index < bestIndex)) {
+            bestIndex = m.index;
+          }
+        } else {
+          const idx = compactLower.indexOf(key);
+          if (idx !== -1 && (bestIndex === -1 || idx < bestIndex)) {
+            bestIndex = idx;
+          }
+        }
+      }
+      if (bestIndex !== -1) {
+        matchedWithPos.push({ staff: s, index: bestIndex });
+      }
+    }
+    matchedWithPos.sort((a, b) => a.index - b.index);
+    return matchedWithPos.map((item) => item.staff);
+  };
+
+  // Prefer specific/unique matches first; fall back to shared surname (e.g. "廣内さんグループ") only if none matched
+  const specific = findMatches(false);
+  if (specific.length > 0) return specific;
+  return findMatches(true);
 }
 
 export function detectStaffNameFromText(text, staffConfig, facilityId) {
@@ -350,14 +425,20 @@ export async function processLineEvents(events) {
     lineConfig.lastWebhookAt = new Date().toISOString();
     lineConfigDirty = true;
 
-    // 1. Auto-register any LINE group the Bot sees
+    // 1. Auto-register any LINE group the Bot sees (in Sapporo, each cleaner has their own LINE group!)
     if (groupId && !lineConfig.groupBindings[groupId]) {
       const summary = await fetchLineGroupSummary(groupId, channelAccessToken);
       const groupName = summary?.groupName || `札幌清掃LINEグループ (${groupId.slice(-6)})`;
+      const autoStaffFromGroupName = detectAllStaffNamesFromText(
+        groupName,
+        staffConfig,
+        'tabitabi-sapporo'
+      ).map((s) => s.name);
       lineConfig.groupBindings[groupId] = {
         groupId,
         groupName,
         facilityId: 'tabitabi-sapporo',
+        defaultStaffNames: autoStaffFromGroupName,
         connectedAt: new Date().toISOString(),
       };
       lineConfigDirty = true;
@@ -463,12 +544,29 @@ export async function processLineEvents(events) {
     const detectedCleaningType =
       msgType === 'text' ? detectCleaningTypeFromText(msgText) : 'checkout';
 
+    // Resolve default cleaner(s) bound to this individual cleaner's LINE group (Sapporo pattern)
+    let groupDefaultStaffList = [];
+    if (binding) {
+      const configuredNames = Array.isArray(binding.defaultStaffNames) ? binding.defaultStaffNames : [];
+      if (configuredNames.length > 0) {
+        groupDefaultStaffList = configuredNames
+          .map((n) => (staffConfig?.staff || []).find((s) => s.name === n))
+          .filter(Boolean);
+      } else if (binding.groupName) {
+        groupDefaultStaffList = detectAllStaffNamesFromText(
+          binding.groupName,
+          staffConfig,
+          facilityId
+        );
+      }
+    }
+
     const attributedStaffList =
       mentionedStaffList.length > 0
         ? mentionedStaffList
         : matchedStaff
           ? [matchedStaff]
-          : [];
+          : groupDefaultStaffList;
     const attributedStaffNames = attributedStaffList.map((s) => s.name);
     const attributedStaffName =
       attributedStaffNames.length > 0 ? attributedStaffNames.join(', ') : staffName;
@@ -529,7 +627,7 @@ export async function processLineEvents(events) {
           .slice(2, 5)}`,
         facilityId,
         groupId: groupId || 'manual',
-        groupName: binding?.groupName || (facilityId === 'bobos-villa-echo' ? 'BoBos Echo LINE' : 'BoBos One LINE'),
+        groupName: binding?.groupName || 'tabitabiLife 札幌LINE',
         lineUserId: userId || '',
         lineDisplayName: displayName,
         postedByLineName: displayName,

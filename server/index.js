@@ -20,6 +20,7 @@ import {
   loadQualityStandards,
   loadReservations,
   loadRooms,
+  loadSheetSyncConfig,
   loadStaffConfig,
   saveBase64DataUrl,
   saveCleaningTasks,
@@ -29,6 +30,8 @@ import {
   saveOwnerAlerts,
   savePhotoInbox,
   saveQualityStandards,
+  saveReservations,
+  saveSheetSyncConfig,
   saveStaffConfig,
   toFacilityLocalIsoString,
   toJstIsoString,
@@ -55,6 +58,11 @@ import {
 } from './lineHandler.js';
 import { computeDailyAiAudit, formatDailyAuditForLine } from './auditEngine.js';
 import { parseWhatsAppShiftText } from './shiftParser.js';
+import {
+  buildGoogleSheetExportUrl,
+  parseSapporoSpreadsheetCsv,
+  parseSapporoSpreadsheetXlsx,
+} from './sheetImporter.js';
 import {
   authMiddleware,
   authenticateLogin,
@@ -204,6 +212,131 @@ app.get('/api/reservations', async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/reservations/sheet-config', async (_req, res) => {
+  try {
+    const cfg = await loadSheetSyncConfig();
+    res.json(cfg);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/reservations/import-sheet', async (req, res) => {
+  try {
+    const facilityId = String(req.body?.facilityId || 'tabitabi-sapporo');
+    const rawSheetUrl = String(req.body?.sheetUrl || '').trim();
+    const year = Number(req.body?.year) || 2026;
+    const minCheckOutDate = String(req.body?.minCheckOutDate || `${year}-12-01`);
+    let csvText = typeof req.body?.csvText === 'string' ? req.body.csvText : '';
+    let xlsxBuffer = null;
+
+    if (typeof req.body?.xlsxBase64 === 'string' && req.body.xlsxBase64.trim()) {
+      const cleanedB64 = req.body.xlsxBase64.replace(/^data:[^;]+;base64,/, '');
+      xlsxBuffer = Buffer.from(cleanedB64, 'base64');
+    }
+
+    if (!xlsxBuffer && !csvText && rawSheetUrl) {
+      // Export as .xlsx first so we preserve ALL OTA colors (Dark=新規 / Light=確認済 / Gray=Cancel) & "Reservation" tab!
+      const xlsxUrl = buildGoogleSheetExportUrl(rawSheetUrl, 'xlsx');
+      const fetched = await fetch(xlsxUrl, { redirect: 'follow' });
+      if (!fetched.ok) {
+        return res.status(400).json({
+          ok: false,
+          error: `Googleスプレッドシートの取得に失敗しました（HTTP ${fetched.status}）。非公開のまま取り込む場合は「ファイル → ダウンロード → Microsoft Excel (.xlsx)」で保存して読み込んでください。`,
+        });
+      }
+      const contentType = String(fetched.headers.get('content-type') || '').toLowerCase();
+      const buf = Buffer.from(await fetched.arrayBuffer());
+      if (contentType.includes('text/html') || buf.subarray(0, 15).toString('utf8').toLowerCase().includes('<!doctype')) {
+        return res.status(400).json({
+          ok: false,
+          error:
+            'スプレッドシートが非公開のためアクセスできませんでした。Googleスプレッドシートの「ファイル → ダウンロード → Microsoft Excel (.xlsx)」でダウンロードしてアップロードするか、共有を「リンクを知っている全員（閲覧者）」にしてください。',
+        });
+      }
+      if (buf.length >= 2 && buf[0] === 0x50 && buf[1] === 0x4b) {
+        xlsxBuffer = buf;
+      } else {
+        csvText = buf.toString('utf8');
+      }
+    }
+
+    if (!xlsxBuffer && !csvText.trim()) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Excel (.xlsx) / CSVファイルを選択するか、GoogleスプレッドシートURLを入力してください。',
+      });
+    }
+
+    const [facilitiesData, rooms, cleaningTasksData, staffConfig, existingSheetCfg] =
+      await Promise.all([
+        loadFacilities(),
+        loadRooms(facilityId),
+        loadCleaningTasks(),
+        loadStaffConfig(),
+        loadSheetSyncConfig(),
+      ]);
+
+    const parsed = xlsxBuffer
+      ? parseSapporoSpreadsheetXlsx(xlsxBuffer, rooms, { year, minCheckOutDate })
+      : parseSapporoSpreadsheetCsv(csvText, rooms, { year, minCheckOutDate });
+
+    const savedReservations = await saveReservations({
+      facilityId,
+      source: xlsxBuffer ? (rawSheetUrl ? 'google_sheet_xlsx_url' : 'xlsx_upload') : 'csv_upload',
+      reservations: parsed.reservations,
+    });
+
+    const plan = computeSyncPlan({
+      facilityId,
+      facilitiesData,
+      rooms,
+      reservationsData: savedReservations,
+      cleaningTasksData,
+      staffConfig,
+    });
+
+    const nextTasksData = applySyncPlan(cleaningTasksData, plan);
+    const savedTasks = await saveCleaningTasks(nextTasksData);
+
+    const nextSheetCfg = {
+      ...existingSheetCfg,
+      sheetUrl: rawSheetUrl || existingSheetCfg.sheetUrl || '',
+      year,
+      lastSyncedAt: toJstIsoString(),
+      lastFormat: parsed.format,
+      lastReservationCount: parsed.reservations.length,
+      lastDateRange: parsed.dateRange,
+    };
+    await saveSheetSyncConfig(nextSheetCfg);
+
+    const enriched = enrichTasks({
+      tasks: (savedTasks.tasks || []).filter(
+        (t) => (t.facilityId || 'tabitabi-sapporo') === facilityId
+      ),
+      rooms,
+      reservationsData: savedReservations,
+      facilityId,
+    });
+
+    res.json({
+      ok: true,
+      format: parsed.format,
+      dateRange: parsed.dateRange,
+      matchedRoomsCount: parsed.matchedRoomsCount,
+      unconfirmedNewCount: parsed.unconfirmedNewCount || 0,
+      reservationsCount: parsed.reservations.length,
+      createdTasksCount: plan.creations.length,
+      updatedTasksCount: plan.updates.length,
+      removedDemoTasksCount: plan.removals.length,
+      sheetConfig: nextSheetCfg,
+      tasks: enriched,
+    });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
   }
 });
 

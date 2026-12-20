@@ -1,6 +1,15 @@
 export type TaskStatus = 'scheduled' | 'in_progress' | 'completed' | 'verified' | 'issue';
 
-export type AppMode = 'schedule' | 'quality' | 'cleaner' | 'rewards';
+export type AppMode = 'schedule' | 'quality' | 'cleaner' | 'rewards' | 'line_settings';
+
+export interface SheetSyncConfig {
+  sheetUrl: string;
+  year: number;
+  lastSyncedAt: string | null;
+  lastFormat: string | null;
+  lastReservationCount: number;
+  lastDateRange: { from: string; to: string; totalDays: number } | null;
+}
 
 export type UserRole = 'admin' | 'manager' | 'cleaner';
 

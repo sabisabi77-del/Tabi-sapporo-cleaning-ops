@@ -53,6 +53,25 @@ if (STORAGE_ROOT) {
           fsSync.copyFileSync(path.join(BUNDLED_LOCAL_DATA_DIR, f), dst);
         }
       }
+      // Auto-migrate placeholder sample staff on Render persistent disk to real Sapporo 4 staff
+      const dstStaff = path.join(LOCAL_DATA_DIR, 'staff_config.json');
+      const srcStaff = path.join(BUNDLED_LOCAL_DATA_DIR, 'staff_config.json');
+      if (fsSync.existsSync(dstStaff) && fsSync.existsSync(srcStaff)) {
+        try {
+          const curr = JSON.parse(fsSync.readFileSync(dstStaff, 'utf-8').replace(/^\uFEFF/, ''));
+          const names = (curr.staff || []).map((s) => s.name);
+          const hasLegacyDemoStaff =
+            names.includes('田中 美咲') && names.includes('佐藤 健一') && !names.includes('岡本幸子');
+          if (hasLegacyDemoStaff) {
+            const fresh = JSON.parse(fsSync.readFileSync(srcStaff, 'utf-8').replace(/^\uFEFF/, ''));
+            curr.staff = fresh.staff;
+            fsSync.writeFileSync(dstStaff, JSON.stringify(curr, null, 2) + '\n', 'utf-8');
+            console.log('[DataStore] Migrated legacy sample staff to real Sapporo 4 staff.');
+          }
+        } catch (migErr) {
+          console.warn('[DataStore] Staff migration warning:', migErr.message);
+        }
+      }
     }
   } catch (err) {
     console.warn('[DataStore] Persistent disk seed warning:', err.message);
@@ -99,6 +118,7 @@ export const DATA_PATHS = {
   dailyAudits: path.join(LOCAL_DATA_DIR, 'daily_audits.json'),
   dailyShifts: path.join(LOCAL_DATA_DIR, 'daily_shifts.json'),
   ownerAlerts: path.join(LOCAL_DATA_DIR, 'owner_alerts.json'),
+  sheetSyncConfig: path.join(LOCAL_DATA_DIR, 'sheet_sync_config.json'),
 };
 
 const writeQueues = new Map();
@@ -220,6 +240,33 @@ export async function loadReservations() {
     updatedAt: toJstIsoString(),
     reservations: [],
   });
+}
+
+export async function saveReservations(data) {
+  const next = {
+    facilityId: data.facilityId || 'tabitabi-sapporo',
+    updatedAt: toJstIsoString(),
+    source: data.source || 'google_sheet',
+    reservations: Array.isArray(data.reservations) ? data.reservations : [],
+  };
+  return writeJsonSafe(DATA_PATHS.reservations, next);
+}
+
+export async function loadSheetSyncConfig() {
+  return readJsonFile(DATA_PATHS.sheetSyncConfig, {
+    sheetUrl:
+      process.env.SAPPORO_RESERVATION_SHEET_URL ||
+      'https://docs.google.com/spreadsheets/d/1Wr5MZbsBbrS9NGXqizra5dF6MMgkRze7Sqp5cmgF3RU/edit',
+    year: 2026,
+    lastSyncedAt: null,
+    lastFormat: null,
+    lastReservationCount: 0,
+    lastDateRange: null,
+  });
+}
+
+export async function saveSheetSyncConfig(cfg) {
+  return writeJsonSafe(DATA_PATHS.sheetSyncConfig, cfg);
 }
 
 export async function loadCleaningTasks() {

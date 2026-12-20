@@ -30,8 +30,10 @@ import {
   formatDateJp,
   formatJpy,
 } from './StatusBadge';
+import { SpreadsheetImportBar } from './SpreadsheetImportBar';
 
 interface ScheduleViewProps {
+  facilityId?: string;
   todayJst: string;
   rooms: Room[];
   tasks: CleaningTask[];
@@ -39,6 +41,8 @@ interface ScheduleViewProps {
   syncStatus: SyncStatus;
   isSyncing: boolean;
   onSync: () => void;
+  onRefreshAll?: () => Promise<void>;
+  onToast?: (type: 'success' | 'error', message: string) => void;
   onQuickPatch: (
     taskId: string,
     patch: Partial<{ assignedStaffName: string; status: TaskStatus }>
@@ -48,6 +52,7 @@ interface ScheduleViewProps {
 }
 
 export const ScheduleView: React.FC<ScheduleViewProps> = ({
+  facilityId = 'tabitabi-sapporo',
   todayJst,
   rooms,
   tasks,
@@ -55,6 +60,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   syncStatus,
   isSyncing,
   onSync,
+  onRefreshAll,
+  onToast,
   onQuickPatch,
   onSelectTask,
   onOpenCreateModal,
@@ -191,6 +198,15 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
   return (
     <div className="space-y-5">
+      {/* Spreadsheet Reservation Importer (Reservation M 2026) */}
+      {onRefreshAll && onToast && (
+        <SpreadsheetImportBar
+          facilityId={facilityId}
+          onImported={onRefreshAll}
+          onToast={onToast}
+        />
+      )}
+
       {/* Pending Sync Alert */}
       {pendingTotal > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm">

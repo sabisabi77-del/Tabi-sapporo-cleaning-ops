@@ -14,6 +14,7 @@ import type {
   QualityStandardsResponse,
   Room,
   RoomSetupStandard,
+  SheetSyncConfig,
   StaffConfig,
   SyncStatus,
   TaskStatus,
@@ -505,6 +506,35 @@ export async function runDailyAiAudit(payload: {
   lineNotifyResult?: { ok: boolean; error?: string } | null;
 }> {
   return requestJson('/api/daily-audit/run', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchSheetSyncConfig(): Promise<SheetSyncConfig> {
+  return requestJson('/api/reservations/sheet-config');
+}
+
+export async function importReservationSheet(payload: {
+  facilityId: string;
+  sheetUrl?: string;
+  csvText?: string;
+  xlsxBase64?: string;
+  year?: number;
+}): Promise<{
+  ok: boolean;
+  format: string;
+  dateRange: { from: string; to: string; totalDays: number };
+  matchedRoomsCount: number;
+  unconfirmedNewCount?: number;
+  reservationsCount: number;
+  createdTasksCount: number;
+  updatedTasksCount: number;
+  removedDemoTasksCount: number;
+  sheetConfig: SheetSyncConfig;
+  tasks: CleaningTask[];
+}> {
+  return requestJson('/api/reservations/import-sheet', {
     method: 'POST',
     body: JSON.stringify(payload),
   });

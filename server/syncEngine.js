@@ -110,11 +110,20 @@ export function computeSyncPlan({
   );
 
   const existingByResId = new Map();
+  const existingByRoomDate = new Map();
   for (const task of facilityTasks) {
     if (task.reservationId && !task.manualTask) {
       existingByResId.set(task.reservationId, task);
     }
+    if (task.roomId && task.cleaningDate && !existingByRoomDate.has(`${task.roomId}__${task.cleaningDate}`)) {
+      existingByRoomDate.set(`${task.roomId}__${task.cleaningDate}`, task);
+    }
   }
+
+  const activeResIds = new Set(activeReservations.map((r) => r.id));
+  const activeRoomDates = new Set(
+    activeReservations.map((r) => `${r.roomId}__${r.checkOutDate}`)
+  );
 
   const usedIds = new Set(allTasks.map((t) => t.id));
   const creations = [];
@@ -122,11 +131,23 @@ export function computeSyncPlan({
   const removals = [];
 
   for (const task of facilityTasks) {
-    if (
+    const isDemoSeedTask =
+      typeof task.reservationId === 'string' &&
+      task.reservationId.startsWith('RES-202612-') &&
+      !activeResIds.has(task.reservationId);
+    const isCancelled =
       task.reservationId &&
       cancelledReservationIds.has(task.reservationId) &&
-      task.status === 'scheduled'
-    ) {
+      task.status === 'scheduled';
+    const isOrphanedUnassigned =
+      task.reservationId &&
+      !task.manualTask &&
+      !activeResIds.has(task.reservationId) &&
+      !activeRoomDates.has(`${task.roomId}__${task.cleaningDate}`) &&
+      task.status === 'scheduled' &&
+      (!task.assignedStaffName || task.assignedStaffName === '未割当');
+
+    if (isDemoSeedTask || isCancelled || isOrphanedUnassigned) {
       removals.push(task.id);
     }
   }
@@ -136,7 +157,8 @@ export function computeSyncPlan({
     const nextCheckIn = findNextSameDayCheckIn(res, activeReservations);
     const isSameDayTurnover = Boolean(nextCheckIn);
     const expectedDeadline = isSameDayTurnover ? checkInTime : defaultDeadline;
-    const existing = existingByResId.get(res.id);
+    const existing =
+      existingByResId.get(res.id) || existingByRoomDate.get(`${res.roomId}__${res.checkOutDate}`);
 
     if (!existing) {
       const id = generateNextTaskId(res.checkOutDate, usedIds);
@@ -158,6 +180,9 @@ export function computeSyncPlan({
       });
     } else {
       const patch = {};
+      if (existing.reservationId !== res.id) {
+        patch.reservationId = res.id;
+      }
       if (Boolean(existing.isSameDayTurnover) !== isSameDayTurnover) {
         patch.isSameDayTurnover = isSameDayTurnover;
         patch.deadlineTime = expectedDeadline;
