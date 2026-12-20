@@ -1,0 +1,216 @@
+{
+  "facilityId": "tabitabi-sapporo",
+  "updatedAt": "2026-12-18T19:14:01+09:00",
+  "tasks": [
+    {
+      "id": "CLN-202612-001",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a703",
+      "roomCode": "A703",
+      "reservationId": "RES-202612-002",
+      "cleaningDate": "2026-12-05",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffName": "田中 美咲",
+      "status": "scheduled",
+      "rewardAmountJpy": 5500,
+      "checklist": [
+        {
+          "id": "linen",
+          "label": "リネン・タオル全交換（ベッドメイク）",
+          "done": false
+        },
+        {
+          "id": "bath",
+          "label": "バス・トイレ・洗面所 清掃＆アメニティ補充",
+          "done": false
+        },
+        {
+          "id": "kitchen",
+          "label": "キッチン・食器・冷蔵庫内チェック",
+          "done": false
+        },
+        {
+          "id": "trash",
+          "label": "ゴミ回収・分別袋セット",
+          "done": false
+        },
+        {
+          "id": "wifi_key",
+          "label": "Wi-Fiルーター・家電動作確認＆鍵チェック",
+          "done": false
+        }
+      ],
+      "issueReport": "",
+      "completedAt": null
+    },
+    {
+      "id": "CLN-202612-002",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-pa1001",
+      "roomCode": "PA1001",
+      "reservationId": "RES-202612-001",
+      "cleaningDate": "2026-12-07",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffName": "未割当",
+      "status": "scheduled",
+      "rewardAmountJpy": 5500,
+      "checklist": [
+        {
+          "id": "linen",
+          "label": "リネン・タオル全交換（ベッドメイク）",
+          "done": false
+        },
+        {
+          "id": "bath",
+          "label": "バス・トイレ・洗面所 清掃＆アメニティ補充",
+          "done": false
+        },
+        {
+          "id": "kitchen",
+          "label": "キッチン・食器・冷蔵庫内チェック",
+          "done": false
+        },
+        {
+          "id": "trash",
+          "label": "ゴミ回収・分別袋セット",
+          "done": false
+        },
+        {
+          "id": "wifi_key",
+          "label": "Wi-Fiルーター・家電動作確認＆鍵チェック",
+          "done": false
+        }
+      ],
+      "issueReport": "",
+      "completedAt": null
+    },
+    {
+      "id": "CLN-202612-004",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2201",
+      "roomCode": "AT2201",
+      "reservationId": "RES-202612-004",
+      "cleaningDate": "2026-12-08",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffName": "未割当",
+      "status": "scheduled",
+      "rewardAmountJpy": 5500,
+      "checklist": [
+        {
+          "id": "linen",
+          "label": "リネン・タオル全交換（ベッドメイク）",
+          "done": false
+        },
+        {
+          "id": "bath",
+          "label": "バス・トイレ・洗面所 清掃＆アメニティ補充",
+          "done": false
+        },
+        {
+          "id": "kitchen",
+          "label": "キッチン・食器・冷蔵庫内チェック",
+          "done": false
+        },
+        {
+          "id": "trash",
+          "label": "ゴミ回収・分別袋セット",
+          "done": false
+        },
+        {
+          "id": "wifi_key",
+          "label": "Wi-Fiルーター・家電動作確認＆鍵チェック",
+          "done": false
+        }
+      ],
+      "issueReport": "",
+      "completedAt": null
+    },
+    {
+      "id": "CLN-202612-003",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a703",
+      "roomCode": "A703",
+      "reservationId": "RES-202612-003",
+      "cleaningDate": "2026-12-09",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffName": "未割当",
+      "status": "scheduled",
+      "rewardAmountJpy": 5500,
+      "checklist": [
+        {
+          "id": "linen",
+          "label": "リネン・タオル全交換（ベッドメイク）",
+          "done": false
+        },
+        {
+          "id": "bath",
+          "label": "バス・トイレ・洗面所 清掃＆アメニティ補充",
+          "done": false
+        },
+        {
+          "id": "kitchen",
+          "label": "キッチン・食器・冷蔵庫内チェック",
+          "done": false
+        },
+        {
+          "id": "trash",
+          "label": "ゴミ回収・分別袋セット",
+          "done": false
+        },
+        {
+          "id": "wifi_key",
+          "label": "Wi-Fiルーター・家電動作確認＆鍵チェック",
+          "done": false
+        }
+      ],
+      "issueReport": "",
+      "completedAt": null
+    },
+    {
+      "id": "CLN-202612-005",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3307",
+      "roomCode": "AT3307",
+      "reservationId": "RES-202612-005",
+      "cleaningDate": "2026-12-10",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffName": "未割当",
+      "status": "scheduled",
+      "rewardAmountJpy": 5500,
+      "checklist": [
+        {
+          "id": "linen",
+          "label": "リネン・タオル全交換（ベッドメイク）",
+          "done": false
+        },
+        {
+          "id": "bath",
+          "label": "バス・トイレ・洗面所 清掃＆アメニティ補充",
+          "done": false
+        },
+        {
+          "id": "kitchen",
+          "label": "キッチン・食器・冷蔵庫内チェック",
+          "done": false
+        },
+        {
+          "id": "trash",
+          "label": "ゴミ回収・分別袋セット",
+          "done": false
+        },
+        {
+          "id": "wifi_key",
+          "label": "Wi-Fiルーター・家電動作確認＆鍵チェック",
+          "done": false
+        }
+      ],
+      "issueReport": "",
+      "completedAt": null
+    }
+  ]
+}

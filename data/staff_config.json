@@ -1,0 +1,74 @@
+{
+  "staff": [
+    {
+      "id": "STF-001",
+      "name": "田中 美咲",
+      "phone": "090-1122-3344",
+      "areaFocus": "AMSタワー中島・中島公園エリア",
+      "facilityIds": ["tabitabi-sapporo"],
+      "role": "清掃スタッフ",
+      "lineUserId": "",
+      "lineDisplayName": "",
+      "active": true,
+      "color": "#0ea5e9"
+    },
+    {
+      "id": "STF-002",
+      "name": "佐藤 健一",
+      "phone": "090-2233-4455",
+      "areaFocus": "AMS TOWER 高層階（22F〜33F）",
+      "facilityIds": ["tabitabi-sapporo"],
+      "role": "清掃スタッフ",
+      "lineUserId": "",
+      "lineDisplayName": "",
+      "active": true,
+      "color": "#10b981"
+    },
+    {
+      "id": "STF-003",
+      "name": "鈴木 あゆみ",
+      "phone": "090-3344-5566",
+      "areaFocus": "パークアベニュー中島・サンコート南6条",
+      "facilityIds": ["tabitabi-sapporo"],
+      "role": "清掃スタッフ",
+      "lineUserId": "",
+      "lineDisplayName": "",
+      "active": true,
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "STF-004",
+      "name": "高橋 翔太",
+      "phone": "090-4455-6677",
+      "areaFocus": "全棟スポット・緊急応援",
+      "facilityIds": ["tabitabi-sapporo"],
+      "role": "清掃スタッフ",
+      "lineUserId": "",
+      "lineDisplayName": "",
+      "active": true,
+      "color": "#f59e0b"
+    }
+  ],
+  "defaultRewardByBedrooms": {
+    "1": 4500,
+    "2": 5500,
+    "3": 6500
+  },
+  "roomRewardOverrides": {},
+  "defaultChecklistTemplate": [
+    { "id": "linen", "label": "リネン・タオル全交換（ベッドメイク）" },
+    { "id": "bath", "label": "バス・トイレ・洗面所 清掃＆アメニティ補充" },
+    { "id": "kitchen", "label": "キッチン・食器・冷蔵庫内チェック" },
+    { "id": "trash", "label": "ゴミ回収・分別袋セット（札幌市ルール）" },
+    { "id": "wifi_key", "label": "Wi-Fiルーター・家電動作確認＆鍵チェック" }
+  ],
+  "facilityChecklists": {
+    "tabitabi-sapporo": [
+      { "id": "linen", "label": "リネン・タオル全交換（ベッドメイク・髪の毛ゼロ確認）" },
+      { "id": "bath", "label": "バス・トイレ・洗面所 清掃＆アメニティ・トイレットペーパー補充" },
+      { "id": "kitchen", "label": "キッチン・食器・冷蔵庫内チェック＆食器用洗剤補充" },
+      { "id": "trash", "label": "ゴミ回収・分別袋セット（燃やせる/プラ/ビン缶ペット）" },
+      { "id": "wifi_key", "label": "Wi-Fiルーター・エアコン・給湯器動作確認＆スマートロック/鍵チェック" }
+    ]
+  }
+}

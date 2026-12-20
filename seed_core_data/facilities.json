@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "supportedLanguages": ["ja", "en", "zh-CN", "zh-TW", "ko"],
+  "facilities": [
+    {
+      "id": "tabitabi-sapporo",
+      "brandName": "TabiTabi Life Sapporo",
+      "companyName": "有限会社SabiSabi",
+      "area": "北海道札幌市中央区（中島公園・すすきのエリア）",
+      "countryCode": "JP",
+      "timezone": "Asia/Tokyo",
+      "currency": "JPY",
+      "status": "active",
+      "roomCount": 23,
+      "subsidyRoomCount": 21,
+      "minpaku180Limit": true,
+      "officialWebsiteUrl": "https://www.tabitabilife.jp/rooms",
+      "otaChannels": ["airbnb", "booking", "agoda", "trip", "direct"],
+      "checkInTime": "15:00",
+      "checkOutTime": "10:00"
+    }
+  ]
+}

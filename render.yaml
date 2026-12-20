@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: tabee-sapporo-cleaning-ops
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    disk:
+      name: tabee-sapporo-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_REGION
+        value: sapporo
+      - key: SERVE_STATIC
+        value: "true"
+      - key: DATA_STORAGE_DIR
+        value: /var/data
+      - key: LINE_NOTIFICATION_MODE
+        value: owner_only
+      - key: LINE_OWNER_USER_ID
+        value: U948eeac22814f357eb8ccaca42e3db8a
+      - key: LINE_OWNER_GAS_ALERT_ONLY
+        value: "false"
+      - key: LINE_CHANNEL_ID
+        sync: false
+      - key: LINE_CHANNEL_SECRET
+        sync: false
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MANAGER_PASSWORD
+        sync: false
+      - key: CLEANER_PASSWORD
+        sync: false

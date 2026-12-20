@@ -1,0 +1,629 @@
+{
+  "facilityId": "tabitabi-sapporo",
+  "totalRooms": 23,
+  "subsidyTargetRooms": 21,
+  "note": "全23室の実住所・実OTAリンクを継承。サイズ感は近いが家具・インテリア・眺望が異なるため、各室の marketingProfile / furnitureList / photos を個別に充実させて1部屋ずつ売り込む設計。",
+  "rooms": [
+    {
+      "id": "sapporo-pa1001",
+      "index": 1,
+      "roomCode": "PA1001",
+      "slug": "pa-1001",
+      "buildingName": "パークアベニュー中島",
+      "roomNumber": "1001",
+      "address": "北海道札幌市中央区南11条西1丁目2-15 パークアベニュー中島 1001",
+      "floor": 10,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_pa", "minPriceJpy": 14000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/51695182?guests=1&adults=1&s=67&unique_share_id=85203abd-619b-43ff-9462-a1a799a97e06", "icalImportUrl": "" },
+        "booking": { "url": "https://www.booking.com/Share-eTP7IZ", "icalImportUrl": "" },
+        "trip": { "url": "https://www.trip.com/w/NyTwMquOjW2", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/pa1001-km-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】PA1001 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["中島公園エリア 10階", "2LDK 最大6名・コスパ重視ファミリー向け"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-s61003",
+      "index": 2,
+      "roomCode": "S6 1003",
+      "slug": "s6-1003",
+      "buildingName": "サンコート南6条壱番館",
+      "roomNumber": "1003",
+      "address": "北海道札幌市中央区南6条東2丁目6-1 サンコート南6条壱番館 1003",
+      "floor": 10,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": false,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 15000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/51633433?guests=1&adults=1&s=67&unique_share_id=3798f643-636d-4cb8-8c90-be1c55f8295e", "icalImportUrl": "" },
+        "booking": { "url": "https://www.booking.com/Share-eBH9Be", "icalImportUrl": "" },
+        "trip": { "url": "https://www.trip.com/w/vkzhPwvOjW2", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/s61-13-2bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】S6 1003 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["すすきの・二条市場徒歩圏", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a703",
+      "index": 3,
+      "roomCode": "A703",
+      "slug": "ams-703",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "703",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 703",
+      "floor": 7,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 15000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1701377022619584063?guests=1&adults=1&s=67&unique_share_id=3b969ca6-ed15-482e-8c16-dff61f5f2cde", "icalImportUrl": "" },
+        "booking": { "url": "https://www.booking.com/Share-ATap8o", "icalImportUrl": "" },
+        "trip": { "url": "https://www.trip.com/w/fsxl7P0PjW2", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/a703-2-bed-room-in-sapporo/hotel/sapporo-jp.html?ds=tlVkR3th1vfRPxqP", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A703 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["中島公園駅徒歩2分 AMSタワー 7階", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a1203",
+      "index": 4,
+      "roomCode": "A1203",
+      "slug": "ams-1203",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "1203",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 1203",
+      "floor": 12,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 15000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/792562587397683659?guests=1&adults=1&s=67&unique_share_id=39f33640-03ce-4059-a10c-e60d78817a73", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a2102-km-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A1203 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["AMSタワー 12階", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a1802",
+      "index": 5,
+      "roomCode": "A1802",
+      "slug": "ams-1802",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "1802",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 1802",
+      "floor": 18,
+      "bedrooms": 1,
+      "maxGuests": 3,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_1802", "minPriceJpy": 10000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/12425761?guests=1&adults=1&s=67&unique_share_id=3605a4ca-192e-4c21-851f-aafdb710691e", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a1802-km-1-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A1802 18階・1LDK カップル＆ビジネス向け", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["AMSタワー 18階", "1LDK 最大3名（カップル・出張・ワーケーション特化）"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a1803",
+      "index": 6,
+      "roomCode": "A1803",
+      "slug": "ams-1803",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "1803",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 1803",
+      "floor": 18,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 15000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/18248594?guests=1&adults=1&s=67&unique_share_id=e5daaf7e-51f6-453c-9397-566932ac6b9f", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a1803-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A1803 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["AMSタワー 18階", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a1903",
+      "index": 7,
+      "roomCode": "A1903",
+      "slug": "ams-1903",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "1903",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 1903",
+      "floor": 19,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 15000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/27002069?guests=1&adults=1&s=67&unique_share_id=3ba842c1-b8f5-497b-ada8-10463933d495", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a193-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A1903 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["AMSタワー 19階", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a2003",
+      "index": 8,
+      "roomCode": "A2003",
+      "slug": "ams-2003",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "2003",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 2003",
+      "floor": 20,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": false,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 15000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/13256197?guests=1&adults=1&s=67&unique_share_id=19bca45b-6a89-429c-aea2-0570af472780", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a203-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A2003 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["AMSタワー 20階 高層フロア", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-a2102",
+      "index": 9,
+      "roomCode": "A2102",
+      "slug": "ams-2102",
+      "buildingName": "AMSタワー中島",
+      "roomNumber": "2102",
+      "address": "北海道札幌市中央区南9条西4丁目3-15 AMSタワー中島 2102",
+      "floor": 21,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_2102", "minPriceJpy": 19000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/15066060?guests=1&adults=1&s=67&unique_share_id=2f8f2e6d-4917-4b00-9c49-1599a57c7307", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a2102-km-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】A2102 プレミアム2LDK 固有コンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["AMSタワー 21階 プレミアム帯", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2201",
+      "index": 10,
+      "roomCode": "AT2201",
+      "slug": "ams-2201",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2201",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2201",
+      "floor": 22,
+      "bedrooms": 2,
+      "maxGuests": 4,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_popular", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1122855607309692850?guests=1&adults=1&s=67&unique_share_id=faf71d36-0fd4-4fef-bbd4-8f6219923736", "icalImportUrl": "" },
+        "booking": { "url": "https://www.booking.com/Share-IMdjEc", "icalImportUrl": "" },
+        "trip": { "url": "https://www.trip.com/w/poSxmlwOjW2", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/at337-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2201 22階・人気眺望ルーム", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["22階 眺望良好・人気ルーム", "2LDK 最大4名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2205",
+      "index": 11,
+      "roomCode": "AT2205",
+      "slug": "ams-2205",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2205",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2205",
+      "floor": 22,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 16000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1138337731689085038?guests=1&adults=1&s=67&unique_share_id=a1e99e25-cdfc-41f8-b87a-54f8425b656a", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/at337-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2205 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["22階 高層ビュー", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2402",
+      "index": 12,
+      "roomCode": "AT2402",
+      "slug": "ams-2402",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2402",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2402",
+      "floor": 24,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_popular", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1065769224493235324?guests=1&adults=1&s=67&unique_share_id=ad17645a-81cd-4d37-9aae-62293568f454", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/at337-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2402 24階・人気眺望ルーム", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["24階 眺望良好・人気ルーム", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2404",
+      "index": 13,
+      "roomCode": "AT2404",
+      "slug": "ams-2404",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2404",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2404",
+      "floor": 24,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_popular", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1701392125610742958?guests=1&adults=1&s=67&unique_share_id=797815da-1108-4e3a-87e2-7b6269c3abba", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/at285-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2404 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["24階 高層ビュー", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2501",
+      "index": 14,
+      "roomCode": "AT2501",
+      "slug": "ams-2501",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2501",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2501",
+      "floor": 25,
+      "bedrooms": 2,
+      "maxGuests": 5,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_popular", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/923035920106180102?guests=1&adults=1&s=67&unique_share_id=28c65ddf-7ab0-438a-bef1-56ba9dcb8a92", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/at252-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2501 25階・人気眺望ルーム", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["25階 眺望良好・人気ルーム", "2LDK 最大5名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2502",
+      "index": 15,
+      "roomCode": "AT2502",
+      "slug": "ams-2502",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2502",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2502",
+      "floor": 25,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 16000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/49645770?guests=1&adults=1&s=67&unique_share_id=1935718e-fe05-449a-a42c-ce68c04ed207", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/at252-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2502 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["25階 高層ビュー", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2605",
+      "index": 16,
+      "roomCode": "AT2605",
+      "slug": "ams-2605",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2605",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2605",
+      "floor": 26,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_popular", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/50499888?guests=1&adults=1&s=67&unique_share_id=9b8d7897-4b83-40b3-8858-81e88dd2b273", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/at252-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2605 26階・人気眺望ルーム", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["26階 高層ビュー", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2606",
+      "index": 17,
+      "roomCode": "AT2606",
+      "slug": "ams-2606",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2606",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2606",
+      "floor": 26,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_popular", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1469336748495297663?guests=1&adults=1&s=67&unique_share_id=3b8a9e57-8f32-4f5d-b88c-85b2ce7bf45c", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/2a266-3-new-city-view-apt-2-min-to-subway/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2606 26階シティビュー・人気ルーム", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["26階 札幌シティビュー", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2702",
+      "index": 18,
+      "roomCode": "AT2702",
+      "slug": "ams-2702",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2702",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2702",
+      "floor": 27,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 16000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/49646743?guests=1&adults=1&s=67&unique_share_id=da4eed22-f104-403e-86f3-1696c2739d01", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/a272-2bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2702 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["27階 超高層フロア", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2802",
+      "index": 19,
+      "roomCode": "AT2802",
+      "slug": "ams-2802",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2802",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2802",
+      "floor": 28,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 16000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/670847769149263206?guests=1&adults=1&s=67&unique_share_id=090ea761-6b65-4d5b-9dc8-465c012449e0", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/at2404-sapporo-stay-2min-walk-to-subway-now-open/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2802 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["28階 超高層フロア", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at2805",
+      "index": 20,
+      "roomCode": "AT2805",
+      "slug": "ams-2805",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "2805",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 2805",
+      "floor": 28,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 16000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/49646901?guests=1&adults=1&s=67&unique_share_id=3ca30b7f-bc30-4ef1-ab34-e324e49391de", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/at2404-sapporo-stay-2min-walk-to-subway-now-open/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT2805 固有の家具・インテリアコンセプト", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["28階 超高層フロア", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at3002",
+      "index": 21,
+      "roomCode": "AT3002",
+      "slug": "ams-3002",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "3002",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 3002",
+      "floor": 30,
+      "bedrooms": 2,
+      "maxGuests": 5,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 17000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/1370104229337114255?guests=1&adults=1&s=67&unique_share_id=5065cb20-726f-4514-bdc1-615eccbcdb39", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/2a3002-now-open-cozy-room-in-30th-floor-park-view/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT3002 30階パークビュー・コージールーム", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["30階 中島公園パークビュー", "2LDK 最大5名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at3207",
+      "index": 22,
+      "roomCode": "AT3207",
+      "slug": "ams-3207",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "3207",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 3207",
+      "floor": 32,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 17000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/867877277932053980?guests=1&adults=1&s=67&unique_share_id=bc929b8b-f79b-4392-99a6-4f3146a4cf89", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/ja-jp/ja-jp/at252-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT3207 32階・超高層パノラマ", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["32階 パノラマ眺望", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    },
+    {
+      "id": "sapporo-at3307",
+      "index": 23,
+      "roomCode": "AT3307",
+      "slug": "ams-3307",
+      "buildingName": "AMS TOWER",
+      "roomNumber": "3307",
+      "address": "北海道札幌市中央区南9条西4丁目3-1 AMS TOWER 3307",
+      "floor": 33,
+      "bedrooms": 2,
+      "maxGuests": 6,
+      "subsidyTarget": true,
+      "pricing": { "category": "room_standard2br", "minPriceJpy": 18000, "directDiscountPercent": 10 },
+      "otaChannels": {
+        "airbnb": { "url": "https://www.airbnb.com/rooms/988291595074772692?guests=1&adults=1&s=67&unique_share_id=87f52a8b-7959-4ee5-9440-34789b978e3d", "icalImportUrl": "" },
+        "booking": { "url": "", "icalImportUrl": "" },
+        "trip": { "url": "", "icalImportUrl": "" },
+        "agoda": { "url": "https://www.agoda.com/at337-2-bedroom-apartment-in-sapporo/hotel/sapporo-jp.html", "icalImportUrl": "" }
+      },
+      "marketingProfile": {
+        "concept": { "ja": "【設定待ち】AT3307 33階・最上位スカイビュー", "en": "", "zh-CN": "", "zh-TW": "", "ko": "" },
+        "sellingPoints": ["33階 スカイビュー", "2LDK 最大6名"],
+        "furnitureList": [],
+        "photos": []
+      },
+      "access": { "wifiSsid": "", "wifiPassword": "", "smartLockProvider": "", "smartLockDeviceId": "" }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "targetRatingByFacility": {
+    "tabitabi-sapporo": 95
+  },
+  "evaluationCriteriaByFacility": {
+    "tabitabi-sapporo": [
+      {
+        "id": "bed_linen",
+        "label": "ベッドメイク・リネン・タオル交換",
+        "maxPoints": 25,
+        "guide": "シーツのシワ・髪の毛なし、宿泊人数分のタオル＆予備配置"
+      },
+      {
+        "id": "bathroom",
+        "label": "バス・トイレ・洗面所・水回り",
+        "maxPoints": 25,
+        "guide": "排水口毛除去・鏡水垢なし・便座清掃・アメニティ/TP補充済"
+      },
+      {
+        "id": "kitchen_living",
+        "label": "キッチン・リビング・家具配置（部屋基準一致）",
+        "maxPoints": 25,
+        "guide": "冷蔵庫内・食器/グラス指紋なし・床の隅・家具位置が部屋基準通り"
+      },
+      {
+        "id": "trash_key_photo",
+        "label": "ゴミ分別・家電/鍵確認・15:00厳守＆写真報告",
+        "maxPoints": 25,
+        "guide": "札幌市ゴミ分別袋セット、Wi-Fi/TVログアウト/鍵確認、同日TO 15:00厳守"
+      }
+    ]
+  },
+  "dailyTodoTemplatesByFacility": {
+    "tabitabi-sapporo": [
+      { "id": "assign_zero", "label": "本日の未割当部屋ゼロ確認" },
+      { "id": "turnover_1500", "label": "同日ターンオーバー（15:00厳守）全室完了" },
+      { "id": "photo_check", "label": "完了写真＆5項目チェックリスト全達成" },
+      { "id": "key_wifi", "label": "鍵戻し・スマートロック・Wi-Fi/給湯器確認" },
+      { "id": "issue_followup", "label": "備品不足・破損メモ・忘れ物の確認＆手配完了" }
+    ]
+  },
+  "roomSetupStandards": {}
+}
