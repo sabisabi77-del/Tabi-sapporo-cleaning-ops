@@ -28,6 +28,93 @@ export const UPLOADS_DIR = STORAGE_ROOT
   ? path.join(STORAGE_ROOT, 'uploads')
   : path.join(BUNDLED_LOCAL_DATA_DIR, 'uploads');
 
+export const SAPPORO_DEFAULT_REWARDS = { '1': 2500, '2': 3500, '3': 4500 };
+export const DEFAULT_TRANSPORT_ALLOWANCE_JPY = 1000;
+
+export const DEFAULT_PHOTO_CHECK_CRITERIA = [
+  {
+    id: 'bed_linen',
+    label: 'ベッドメイク・リネン整頓',
+    maxPoints: 10,
+    guide: 'シーツの張り・シワなし、枕・クッション・タオルの配置が整っているか',
+  },
+  {
+    id: 'bath_water',
+    label: '水回り・鏡・洗面清潔感',
+    maxPoints: 10,
+    guide: '鏡・蛇口の水垢汚れなし、洗面台・浴室・トイレの見た目とペーパー/アメニティ整頓',
+  },
+  {
+    id: 'floor_trash',
+    label: '床・ゴミ箱・放置物ゼロ',
+    maxPoints: 10,
+    guide: '床にゴミや清掃用具の置き忘れがなく、ゴミ箱・ゴミ袋が清潔にセットされているか',
+  },
+  {
+    id: 'furniture_layout',
+    label: '家具・備品・設備の基準配置',
+    maxPoints: 10,
+    guide: '各部屋の基準配置（家具・家電・食器・リモコン等）とズレや欠品がないか',
+  },
+  {
+    id: 'finish_lighting',
+    label: '全体仕上がり・照明/カーテン',
+    maxPoints: 10,
+    guide: 'キッチン周り・カーテン・照明含め、ゲストを迎える完成状態として整っているか',
+  },
+];
+
+export const DEFAULT_MANUAL_SECTIONS = [
+  {
+    id: 'linen_bed',
+    title: '1. ベッドメイク・リネン・タオル',
+    items: [
+      'シーツ・布団カバー・枕カバーをすべて新品へ交換する',
+      'ベッド上・枕周りの髪の毛やホコリをコロコロで完全除去する',
+      'シーツのシワを伸ばし、枕・クッションを部屋基準の位置に整える',
+      'バスタオル・フェイスタオルを宿泊人数分＋予備で規定位置へセットする',
+    ],
+  },
+  {
+    id: 'bath_water',
+    title: '2. バス・トイレ・洗面所（水回り）',
+    items: [
+      '浴室・洗面台の排水口の髪の毛を除去し、水滴を拭き上げる',
+      '鏡・蛇口・シャワーヘッドの水垢を拭き、ピカピカにする',
+      '便座・便器内外・床を拭き上げ、トイレットペーパーを三角折り＆予備を補充する',
+      'シャンプー・コンディショナー・ボディソープ・ハンドソープ残量を確認・補充する',
+    ],
+  },
+  {
+    id: 'kitchen_living',
+    title: '3. キッチン・リビング・家具基準配置',
+    items: [
+      '冷蔵庫・電子レンジ・ケトル内部を確認し、汚れや忘れ物を除去する',
+      '食器・グラス・カトラリーの洗い残しや水垢をチェックし所定位置へ戻す',
+      '床全体（隅・ベッド下・ソファ下）に掃除機をかけ、ゴミ・髪の毛ゼロにする',
+      'テーブル・椅子・ソファ・リモコン・家電を「各部屋の基準配置」通りに戻す',
+    ],
+  },
+  {
+    id: 'trash_supply',
+    title: '4. ゴミ回収・分別袋・備品チェック',
+    items: [
+      '全ゴミ箱のゴミを回収し、札幌市ルールに沿った分別袋をセットする',
+      'ティッシュ・食器用洗剤・スポンジ・ゴミ袋などの消耗品残量を確認する',
+      'ゲストの忘れ物や破損・設備不具合があれば運営へ連絡する',
+    ],
+  },
+  {
+    id: 'finish_key',
+    title: '5. 最終確認・家電・施錠・写真報告',
+    items: [
+      'Wi-Fiルーター点灯・エアコン/暖房・給湯器・テレビの動作とログアウトを確認する',
+      '窓の施錠・カーテン整頓・照明消灯（撮影後）・鍵／スマートロックを確認する',
+      '清掃完了後、指定箇所の仕上がり写真をLINEグループへ送付する',
+    ],
+  },
+];
+
 // Auto-seed Render Persistent Disk on first boot (never overwrites existing live files)
 if (STORAGE_ROOT) {
   try {
@@ -51,25 +138,6 @@ if (STORAGE_ROOT) {
         const dst = path.join(LOCAL_DATA_DIR, f);
         if (!fsSync.existsSync(dst)) {
           fsSync.copyFileSync(path.join(BUNDLED_LOCAL_DATA_DIR, f), dst);
-        }
-      }
-      // Auto-migrate placeholder sample staff on Render persistent disk to real Sapporo 4 staff
-      const dstStaff = path.join(LOCAL_DATA_DIR, 'staff_config.json');
-      const srcStaff = path.join(BUNDLED_LOCAL_DATA_DIR, 'staff_config.json');
-      if (fsSync.existsSync(dstStaff) && fsSync.existsSync(srcStaff)) {
-        try {
-          const curr = JSON.parse(fsSync.readFileSync(dstStaff, 'utf-8').replace(/^\uFEFF/, ''));
-          const names = (curr.staff || []).map((s) => s.name);
-          const hasLegacyDemoStaff =
-            names.includes('田中 美咲') && names.includes('佐藤 健一') && !names.includes('岡本幸子');
-          if (hasLegacyDemoStaff) {
-            const fresh = JSON.parse(fsSync.readFileSync(srcStaff, 'utf-8').replace(/^\uFEFF/, ''));
-            curr.staff = fresh.staff;
-            fsSync.writeFileSync(dstStaff, JSON.stringify(curr, null, 2) + '\n', 'utf-8');
-            console.log('[DataStore] Migrated legacy sample staff to real Sapporo 4 staff.');
-          }
-        } catch (migErr) {
-          console.warn('[DataStore] Staff migration warning:', migErr.message);
         }
       }
     }
@@ -115,11 +183,9 @@ export const DATA_PATHS = {
   lineConfig: path.join(LOCAL_DATA_DIR, 'line_config.json'),
   photoInbox: path.join(LOCAL_DATA_DIR, 'line_photo_inbox.json'),
   qualityStandards: path.join(LOCAL_DATA_DIR, 'quality_standards.json'),
-  dailyAudits: path.join(LOCAL_DATA_DIR, 'daily_audits.json'),
-  dailyShifts: path.join(LOCAL_DATA_DIR, 'daily_shifts.json'),
-  ownerAlerts: path.join(LOCAL_DATA_DIR, 'owner_alerts.json'),
   sheetSyncConfig: path.join(LOCAL_DATA_DIR, 'sheet_sync_config.json'),
-  shiftNotifyConfig: path.join(LOCAL_DATA_DIR, 'shift_notify_config.json'),
+  emergencyShifts: path.join(LOCAL_DATA_DIR, 'emergency_duty_shifts.json'),
+  guestReviews: path.join(LOCAL_DATA_DIR, 'guest_reviews.json'),
 };
 
 const writeQueues = new Map();
@@ -128,34 +194,13 @@ export function toJstIsoString(date = new Date()) {
   const jstMs = date.getTime() + 9 * 60 * 60 * 1000;
   const d = new Date(jstMs);
   const pad = (n) => String(n).padStart(2, '0');
-  const yyyy = d.getUTCFullYear();
-  const mm = pad(d.getUTCMonth() + 1);
-  const dd = pad(d.getUTCDate());
-  const hh = pad(d.getUTCHours());
-  const mi = pad(d.getUTCMinutes());
-  const ss = pad(d.getUTCSeconds());
-  return `${yyyy}-${mm}-${dd}T${hh}:${mi}:${ss}+09:00`;
-}
-
-export function toFacilityLocalIsoString(facilityId, date = new Date()) {
-  // Bali = WITA (+08:00), Sapporo = JST (+09:00)
-  const isBali = facilityId === 'bobos-villa-main' || facilityId === 'bobos-villa-echo';
-  const offsetHours = isBali ? 8 : 9;
-  const offsetLabel = isBali ? '+08:00' : '+09:00';
-  const localMs = date.getTime() + offsetHours * 60 * 60 * 1000;
-  const d = new Date(localMs);
-  const pad = (n) => String(n).padStart(2, '0');
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(
     d.getUTCHours()
-  )}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}${offsetLabel}`;
+  )}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}+09:00`;
 }
 
 export function getJstTodayDate() {
   return toJstIsoString(new Date()).slice(0, 10);
-}
-
-export function getFacilityTodayDate(facilityId = 'tabitabi-sapporo') {
-  return toFacilityLocalIsoString(facilityId, new Date()).slice(0, 10);
 }
 
 async function readJsonFile(filePath, fallbackValue = null) {
@@ -224,15 +269,36 @@ export async function saveBase64DataUrl(subDir, prefix, dataUrl) {
 }
 
 export async function loadFacilities() {
-  return readJsonFile(DATA_PATHS.facilities, { facilities: [] });
+  const data = await readJsonFile(DATA_PATHS.facilities, { facilities: [] });
+  const sapporoOnly = (data.facilities || []).filter((f) => f.id === 'tabitabi-sapporo');
+  if (sapporoOnly.length === 0) {
+    return {
+      facilities: [
+        {
+          id: 'tabitabi-sapporo',
+          brandName: 'tabitabiLife 札幌',
+          companyName: 'FCA company',
+          area: '札幌（中島公園・南6条）',
+          countryCode: 'JP',
+          timezone: 'Asia/Tokyo',
+          currency: 'JPY',
+          status: 'active',
+          roomCount: 23,
+          checkInTime: '15:00',
+          checkOutTime: '10:00',
+        },
+      ],
+    };
+  }
+  return { ...data, facilities: sapporoOnly };
 }
 
-export async function loadRooms(facilityId = 'tabitabi-sapporo') {
-  if (facilityId === 'tabitabi-sapporo') {
-    const data = await readJsonFile(DATA_PATHS.roomsSapporo, { facilityId, rooms: [] });
-    return data.rooms || [];
-  }
-  return [];
+export async function loadRooms() {
+  const data = await readJsonFile(DATA_PATHS.roomsSapporo, {
+    facilityId: 'tabitabi-sapporo',
+    rooms: [],
+  });
+  return data.rooms || [];
 }
 
 export async function loadReservations() {
@@ -245,7 +311,7 @@ export async function loadReservations() {
 
 export async function saveReservations(data) {
   const next = {
-    facilityId: data.facilityId || 'tabitabi-sapporo',
+    facilityId: 'tabitabi-sapporo',
     updatedAt: toJstIsoString(),
     source: data.source || 'google_sheet',
     reservations: Array.isArray(data.reservations) ? data.reservations : [],
@@ -270,20 +336,6 @@ export async function saveSheetSyncConfig(cfg) {
   return writeJsonSafe(DATA_PATHS.sheetSyncConfig, cfg);
 }
 
-export async function loadShiftNotifyConfig() {
-  return readJsonFile(DATA_PATHS.shiftNotifyConfig, {
-    morningEnabled: false,
-    morningTime: '08:00',
-    eveningEnabled: false,
-    eveningTime: '18:00',
-    lastSentDates: {},
-  });
-}
-
-export async function saveShiftNotifyConfig(cfg) {
-  return writeJsonSafe(DATA_PATHS.shiftNotifyConfig, cfg);
-}
-
 export async function loadCleaningTasks() {
   return readJsonFile(DATA_PATHS.cleaningTasks, {
     facilityId: 'tabitabi-sapporo',
@@ -294,7 +346,7 @@ export async function loadCleaningTasks() {
 
 export async function saveCleaningTasks(data) {
   const next = {
-    facilityId: data.facilityId || 'tabitabi-sapporo',
+    facilityId: 'tabitabi-sapporo',
     updatedAt: toJstIsoString(),
     tasks: Array.isArray(data.tasks) ? data.tasks : [],
   };
@@ -302,22 +354,185 @@ export async function saveCleaningTasks(data) {
 }
 
 export async function loadStaffConfig() {
-  return readJsonFile(DATA_PATHS.staffConfig, {
+  const cfg = await readJsonFile(DATA_PATHS.staffConfig, {
     staff: [],
-    defaultRewardByBedrooms: { '1': 4500, '2': 5500, '3': 6500 },
+    defaultRewardByBedrooms: { ...SAPPORO_DEFAULT_REWARDS },
+    transportAllowancePerDayJpy: DEFAULT_TRANSPORT_ALLOWANCE_JPY,
+    multiStaffSplitMode: 'split_evenly',
     roomRewardOverrides: {},
-    defaultChecklistTemplate: [
-      { id: 'linen', label: 'リネン・タオル全交換（ベッドメイク）' },
-      { id: 'bath', label: 'バス・トイレ・洗面所 清掃＆アメニティ補充' },
-      { id: 'kitchen', label: 'キッチン・食器・冷蔵庫内チェック' },
-      { id: 'trash', label: 'ゴミ回収・分別袋セット' },
-      { id: 'wifi_key', label: 'Wi-Fiルーター・家電動作確認＆鍵チェック' },
-    ],
+    manualChecklistSections: DEFAULT_MANUAL_SECTIONS,
   });
+  return {
+    ...cfg,
+    staff: Array.isArray(cfg.staff)
+      ? cfg.staff.filter(
+          (s) =>
+            !Array.isArray(s.facilityIds) ||
+            s.facilityIds.length === 0 ||
+            s.facilityIds.includes('tabitabi-sapporo')
+        )
+      : [],
+    defaultRewardByBedrooms: {
+      ...SAPPORO_DEFAULT_REWARDS,
+      ...(cfg.defaultRewardByBedrooms || {}),
+    },
+    transportAllowancePerDayJpy:
+      typeof cfg.transportAllowancePerDayJpy === 'number'
+        ? cfg.transportAllowancePerDayJpy
+        : DEFAULT_TRANSPORT_ALLOWANCE_JPY,
+    multiStaffSplitMode: 'split_evenly',
+    roomRewardOverrides: cfg.roomRewardOverrides || {},
+    manualChecklistSections:
+      Array.isArray(cfg.manualChecklistSections) && cfg.manualChecklistSections.length > 0
+        ? cfg.manualChecklistSections
+        : DEFAULT_MANUAL_SECTIONS,
+  };
 }
 
 export async function saveStaffConfig(config) {
   return writeJsonSafe(DATA_PATHS.staffConfig, config);
+}
+
+/**
+ * One-time safe migration on startup:
+ * - Upgrades legacy placeholder rewards (4500/5500/6500) to Sapporo actual rates (2500/3500/4500)
+ * - Updates existing tasks that still hold old legacy prices so historical & upcoming sums match immediately
+ */
+export async function runStartupSapporoMigration() {
+  try {
+    const [cfg, rooms, tasksData] = await Promise.all([
+      loadStaffConfig(),
+      loadRooms(),
+      loadCleaningTasks(),
+    ]);
+
+    const cur = cfg.defaultRewardByBedrooms || {};
+    const hasLegacyRates =
+      Number(cur['1']) === 4500 && Number(cur['2']) === 5500 && Number(cur['3']) === 6500;
+
+    let cfgDirty = false;
+    if (hasLegacyRates) {
+      cfg.defaultRewardByBedrooms = { ...SAPPORO_DEFAULT_REWARDS };
+      cfgDirty = true;
+    }
+    if (typeof cfg.transportAllowancePerDayJpy !== 'number') {
+      cfg.transportAllowancePerDayJpy = DEFAULT_TRANSPORT_ALLOWANCE_JPY;
+      cfgDirty = true;
+    }
+
+    // Ensure staff aliases (Sa / Hiro / Miho / Yuji) are accurate on persistent disks
+    const aliasPatch = {
+      '佐藤ゆうじ': ['佐藤ゆうじ', '佐藤', 'ゆうじ', 'Yuji', 'yuji'],
+      '岡本幸子': ['岡本幸子', '岡本', '幸子', 'さっち', 'Sa', 'sa', 'Sachi', 'Sacchi'],
+      '廣内 敏明': ['廣内 敏明', '廣内敏明', '広内敏明', '敏明', 'Hiro', 'hiro'],
+      '廣内 美穂': ['廣内 美穂', '廣内美穂', '広内美穂', '美穂', 'Miho', 'miho'],
+    };
+    for (const s of cfg.staff || []) {
+      if (aliasPatch[s.name]) {
+        const expected = aliasPatch[s.name];
+        if (JSON.stringify(s.aliases || []) !== JSON.stringify(expected)) {
+          s.aliases = expected;
+          cfgDirty = true;
+        }
+      }
+    }
+
+    const roomById = new Map(rooms.map((r) => [r.id, r]));
+    const roomByCode = new Map(rooms.map((r) => [r.roomCode, r]));
+    const legacyPrices = new Set([4500, 5500, 6500]);
+
+    let updatedCount = 0;
+    let nextTasks = (tasksData.tasks || []).map((t) => {
+      if ((t.facilityId || 'tabitabi-sapporo') !== 'tabitabi-sapporo') return t;
+      const room = roomById.get(t.roomId) || roomByCode.get(t.roomCode);
+      const bedrooms = String(room?.bedrooms ?? 2);
+      const targetPrice =
+        cfg.roomRewardOverrides?.[room?.id] ??
+        cfg.defaultRewardByBedrooms?.[bedrooms] ??
+        SAPPORO_DEFAULT_REWARDS[bedrooms] ??
+        3500;
+      if (legacyPrices.has(Number(t.rewardAmountJpy)) && Number(t.rewardAmountJpy) !== targetPrice) {
+        updatedCount += 1;
+        return { ...t, rewardAmountJpy: targetPrice };
+      }
+      return t;
+    });
+
+    // One-time safe import of bundled December 2026 shift table (Hiro / Miho / Sa)
+    const shiftImportPath = path.join(BUNDLED_LOCAL_DATA_DIR, 'shift_import_2026_12.json');
+    let importedChanged = false;
+    if (fsSync.existsSync(shiftImportPath)) {
+      const importData = await readJsonFile(shiftImportPath, null);
+      const importVer = importData?.version || '2026-12-v1';
+      if (importData && Array.isArray(importData.tasks) && cfg.appliedShiftImportVersion !== importVer) {
+        // Remove old placeholder demo tasks (RES-202612-xxx / 田中 美咲)
+        nextTasks = nextTasks.filter(
+          (t) =>
+            !(
+              typeof t.reservationId === 'string' &&
+              t.reservationId.startsWith('RES-202612-')
+            ) && t.assignedStaffName !== '田中 美咲'
+        );
+
+        const byRoomDate = new Map();
+        for (let i = 0; i < nextTasks.length; i++) {
+          const t = nextTasks[i];
+          if (t.roomId && t.cleaningDate) {
+            byRoomDate.set(`${t.roomId}__${t.cleaningDate}`, i);
+          }
+        }
+
+        const usedIds = new Set(nextTasks.map((t) => t.id));
+        let added = 0;
+        let patched = 0;
+
+        for (const imp of importData.tasks) {
+          const key = `${imp.roomId}__${imp.cleaningDate}`;
+          if (byRoomDate.has(key)) {
+            const idx = byRoomDate.get(key);
+            const curr = nextTasks[idx];
+            nextTasks[idx] = {
+              ...curr,
+              assignedStaffNames: imp.assignedStaffNames,
+              assignedStaffName: imp.assignedStaffName,
+              isSameDayTurnover: imp.isSameDayTurnover,
+              deadlineTime: imp.deadlineTime,
+              rewardAmountJpy: imp.rewardAmountJpy,
+              ...(imp.issueReport && !curr.issueReport ? { issueReport: imp.issueReport } : {}),
+            };
+            patched += 1;
+          } else {
+            let newId = imp.id;
+            while (usedIds.has(newId)) {
+              newId = `${imp.id}-${Math.random().toString(36).slice(2, 5)}`;
+            }
+            usedIds.add(newId);
+            nextTasks.push({ ...imp, id: newId });
+            byRoomDate.set(key, nextTasks.length - 1);
+            added += 1;
+          }
+        }
+
+        cfg.appliedShiftImportVersion = importVer;
+        cfgDirty = true;
+        importedChanged = true;
+        console.log(
+          `[Migration] Imported ${importVer} shifts: +${added} added, ${patched} updated.`
+        );
+      }
+    }
+
+    if (cfgDirty) {
+      await saveStaffConfig(cfg);
+    }
+
+    if (updatedCount > 0 || importedChanged) {
+      await saveCleaningTasks({ facilityId: 'tabitabi-sapporo', tasks: nextTasks });
+      console.log(`[Migration] Saved cleaning_tasks.json (${nextTasks.length} tasks).`);
+    }
+  } catch (err) {
+    console.warn('[Migration] Warning:', err.message);
+  }
 }
 
 export async function loadLineConfig() {
@@ -330,66 +545,42 @@ export async function loadLineConfig() {
       connectedAt: new Date().toISOString(),
     };
   }
-  const defaultMode =
-    process.env.LINE_NOTIFICATION_MODE === 'group_enabled' ? 'group_enabled' : 'owner_only';
-  const defaultOwnerUserId =
-    process.env.LINE_OWNER_USER_ID || 'U948eeac22814f357eb8ccaca42e3db8a';
-  const envOwnerIds = String(process.env.LINE_OWNER_USER_IDS || defaultOwnerUserId)
-    .split(/[,;\s]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const defaultOwnerGasAlertOnly = process.env.LINE_OWNER_GAS_ALERT_ONLY === 'true';
-
   const stored = await readJsonFile(DATA_PATHS.lineConfig, {
     channelId: process.env.LINE_CHANNEL_ID || '',
     channelSecretOverride: '',
     channelAccessTokenOverride: '',
-    groupNotificationMode: defaultMode,
-    ownerLineUserId: defaultOwnerUserId,
-    ownerLineUserIds: envOwnerIds,
-    ownerGasAlertOnly: defaultOwnerGasAlertOnly,
-    autoReplyEnabled: false,
-    autoNotifyEvaluation: false,
     groupBindings: defaultBindings,
     pendingLineUsers: [],
     lastWebhookAt: null,
   });
 
-  const mergedBindings = {
-    ...defaultBindings,
-    ...(stored.groupBindings || {}),
-  };
-
-  const mergedOwnerIds = Array.from(
-    new Set([
-      ...envOwnerIds,
-      ...(Array.isArray(stored.ownerLineUserIds) ? stored.ownerLineUserIds : []),
-      ...(stored.ownerLineUserId ? [stored.ownerLineUserId] : []),
-    ].filter(Boolean))
-  );
-
+  // Always enforce SILENT mode: auto-reply & auto-notification are strictly OFF
   return {
     channelId: stored.channelId || process.env.LINE_CHANNEL_ID || '',
     channelSecretOverride: stored.channelSecretOverride || '',
     channelAccessTokenOverride: stored.channelAccessTokenOverride || '',
-    groupNotificationMode:
-      stored.groupNotificationMode === 'group_enabled' ? 'group_enabled' : 'owner_only',
-    ownerLineUserId: mergedOwnerIds[0] || defaultOwnerUserId,
-    ownerLineUserIds: mergedOwnerIds,
-    ownerGasAlertOnly:
-      typeof stored.ownerGasAlertOnly === 'boolean'
-        ? stored.ownerGasAlertOnly
-        : defaultOwnerGasAlertOnly,
-    autoReplyEnabled: Boolean(stored.autoReplyEnabled),
-    autoNotifyEvaluation: Boolean(stored.autoNotifyEvaluation),
-    groupBindings: mergedBindings,
+    silentModeLocked: true,
+    autoReplyEnabled: false,
+    autoNotifyEvaluation: false,
+    groupNotificationMode: 'owner_only',
+    groupBindings: {
+      ...defaultBindings,
+      ...(stored.groupBindings || {}),
+    },
     pendingLineUsers: Array.isArray(stored.pendingLineUsers) ? stored.pendingLineUsers : [],
     lastWebhookAt: stored.lastWebhookAt || null,
+    lastError: stored.lastError || null,
   };
 }
 
 export async function saveLineConfig(config) {
-  return writeJsonSafe(DATA_PATHS.lineConfig, config);
+  return writeJsonSafe(DATA_PATHS.lineConfig, {
+    ...config,
+    silentModeLocked: true,
+    autoReplyEnabled: false,
+    autoNotifyEvaluation: false,
+    groupNotificationMode: 'owner_only',
+  });
 }
 
 export async function getEffectiveLineCredentials() {
@@ -418,75 +609,79 @@ export async function savePhotoInbox(data) {
 }
 
 export async function loadQualityStandards() {
-  return readJsonFile(DATA_PATHS.qualityStandards, {
-    evaluationCriteriaByFacility: {},
-    dailyTodoTemplatesByFacility: {},
+  const stored = await readJsonFile(DATA_PATHS.qualityStandards, {
+    photoCheckCriteria: DEFAULT_PHOTO_CHECK_CRITERIA,
     roomSetupStandards: {},
   });
+  return {
+    photoCheckCriteria:
+      Array.isArray(stored.photoCheckCriteria) && stored.photoCheckCriteria.length === 5
+        ? stored.photoCheckCriteria
+        : DEFAULT_PHOTO_CHECK_CRITERIA,
+    roomSetupStandards: stored.roomSetupStandards || {},
+  };
 }
 
 export async function saveQualityStandards(data) {
-  return writeJsonSafe(DATA_PATHS.qualityStandards, data);
-}
-
-export async function loadDailyAudits() {
-  return readJsonFile(DATA_PATHS.dailyAudits, {
-    updatedAt: toJstIsoString(),
-    audits: [],
+  return writeJsonSafe(DATA_PATHS.qualityStandards, {
+    photoCheckCriteria:
+      Array.isArray(data.photoCheckCriteria) && data.photoCheckCriteria.length > 0
+        ? data.photoCheckCriteria
+        : DEFAULT_PHOTO_CHECK_CRITERIA,
+    roomSetupStandards: data.roomSetupStandards || {},
   });
 }
 
-export async function saveDailyAudits(data) {
-  return writeJsonSafe(DATA_PATHS.dailyAudits, {
+export async function loadEmergencyShifts() {
+  const stored = await readJsonFile(DATA_PATHS.emergencyShifts, {
+    facilityId: 'tabitabi-sapporo',
     updatedAt: toJstIsoString(),
-    audits: Array.isArray(data.audits) ? data.audits : [],
+    members: ['廣内 敏明', '佐藤ゆうじ'],
+    assignments: {},
+    notes: {},
   });
-}
-
-export async function loadDailyShifts() {
-  return readJsonFile(DATA_PATHS.dailyShifts, {
-    updatedAt: toJstIsoString(),
-    records: [],
-  });
-}
-
-export async function saveDailyShifts(data) {
-  return writeJsonSafe(DATA_PATHS.dailyShifts, {
-    updatedAt: toJstIsoString(),
-    records: Array.isArray(data.records) ? data.records : [],
-  });
-}
-
-export async function loadOwnerAlerts() {
-  return readJsonFile(DATA_PATHS.ownerAlerts, {
-    updatedAt: toJstIsoString(),
-    alerts: [],
-  });
-}
-
-export async function saveOwnerAlerts(data) {
-  return writeJsonSafe(DATA_PATHS.ownerAlerts, {
-    updatedAt: toJstIsoString(),
-    alerts: Array.isArray(data.alerts) ? data.alerts : [],
-  });
-}
-
-export async function appendOwnerAlert({ facilityId, category, title, message, date, roomCode, staffName }) {
-  const data = await loadOwnerAlerts();
-  const facId = facilityId || 'tabitabi-sapporo';
-  const entry = {
-    id: `ALRT-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-    facilityId: facId,
-    category: category || 'info',
-    title: title || 'オーナー通知',
-    message: String(message || ''),
-    date: date || getFacilityTodayDate(facId),
-    roomCode: roomCode || '',
-    staffName: staffName || '',
-    read: false,
-    createdAt: toFacilityLocalIsoString(facId),
+  return {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: stored.updatedAt || toJstIsoString(),
+    members:
+      Array.isArray(stored.members) && stored.members.length > 0
+        ? stored.members
+        : ['廣内 敏明', '佐藤ゆうじ'],
+    assignments: stored.assignments || {},
+    notes: stored.notes || {},
   };
-  const nextAlerts = [entry, ...(data.alerts || [])].slice(0, 100);
-  await saveOwnerAlerts({ alerts: nextAlerts });
-  return entry;
+}
+
+export async function saveEmergencyShifts(data) {
+  return writeJsonSafe(DATA_PATHS.emergencyShifts, {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: toJstIsoString(),
+    members:
+      Array.isArray(data.members) && data.members.length > 0
+        ? data.members
+        : ['廣内 敏明', '佐藤ゆうじ'],
+    assignments: data.assignments || {},
+    notes: data.notes || {},
+  });
+}
+
+export async function loadGuestReviews() {
+  const stored = await readJsonFile(DATA_PATHS.guestReviews, {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: toJstIsoString(),
+    reviews: [],
+  });
+  return {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: stored.updatedAt || toJstIsoString(),
+    reviews: Array.isArray(stored.reviews) ? stored.reviews : [],
+  };
+}
+
+export async function saveGuestReviews(data) {
+  return writeJsonSafe(DATA_PATHS.guestReviews, {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: toJstIsoString(),
+    reviews: Array.isArray(data.reviews) ? data.reviews : [],
+  });
 }

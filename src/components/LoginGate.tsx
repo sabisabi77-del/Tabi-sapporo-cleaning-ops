@@ -4,18 +4,10 @@ import { loginWithPasscode } from '../api';
 import type { AuthUser, UserRole } from '../types';
 
 interface LoginGateProps {
-  brandTitle: string;
-  brandSubtitle: string;
-  region: 'bali' | 'sapporo';
   onLoggedIn: (user: AuthUser, token: string) => void;
 }
 
-export const LoginGate: React.FC<LoginGateProps> = ({
-  brandTitle,
-  brandSubtitle,
-  region,
-  onLoggedIn,
-}) => {
+export const LoginGate: React.FC<LoginGateProps> = ({ onLoggedIn }) => {
   const [role, setRole] = useState<UserRole>('admin');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -38,19 +30,15 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
       <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
-        <div
-          className={`p-6 text-white ${
-            region === 'sapporo'
-              ? 'bg-gradient-to-br from-sky-700 to-indigo-800'
-              : 'bg-gradient-to-br from-teal-700 to-emerald-800'
-          }`}
-        >
+        <div className="bg-gradient-to-br from-sky-700 to-indigo-800 p-6 text-white">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80">
             <Lock className="h-4 w-4" />
-            Tabee OS 権限保護エリア
+            tabitabiLife 札幌23室 専用
           </div>
-          <h1 className="mt-1.5 text-2xl font-black">{brandTitle}</h1>
-          <p className="mt-1 text-xs opacity-90">{brandSubtitle}</p>
+          <h1 className="mt-1.5 text-2xl font-black">札幌23室 清掃管理</h1>
+          <p className="mt-1 text-xs opacity-90">
+            シフト・緊急当番・AI写真チェック・報酬集計
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
@@ -69,7 +57,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 }`}
               >
                 <ShieldCheck className="h-5 w-5" />
-                <span className="text-[11px] font-black">総合管理者</span>
+                <span className="text-[11px] font-black">管理者</span>
                 <span className="text-[10px] opacity-75">Koji / Miri</span>
               </button>
 
@@ -83,12 +71,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 }`}
               >
                 <UserCheck className="h-5 w-5" />
-                <span className="text-[11px] font-black">
-                  {region === 'bali' ? '現場リーダー' : 'シフト管理'}
-                </span>
-                <span className="text-[10px] opacity-75">
-                  {region === 'bali' ? 'Erna等' : '岡本幸子'}
-                </span>
+                <span className="text-[11px] font-black">シフト管理</span>
+                <span className="text-[10px] opacity-75">岡本幸子</span>
               </button>
 
               <button
@@ -101,10 +85,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 }`}
               >
                 <Smartphone className="h-5 w-5" />
-                <span className="text-[11px] font-black">清掃メンバー</span>
-                <span className="text-[10px] opacity-75">
-                  {region === 'bali' ? 'スマホ報告のみ' : 'シフト確認・報告'}
-                </span>
+                <span className="text-[11px] font-black">清掃スタッフ</span>
+                <span className="text-[10px] opacity-75">シフト・マニュアル</span>
               </button>
             </div>
           </div>
@@ -135,10 +117,6 @@ export const LoginGate: React.FC<LoginGateProps> = ({
           >
             {submitting ? '認証中...' : 'ログインする'}
           </button>
-
-          <p className="text-center text-[11px] text-slate-400">
-            総合管理者以外は他拠点データ・LINE設定・報酬管理へアクセスできません。
-          </p>
         </form>
       </div>
     </div>

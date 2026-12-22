@@ -20,10 +20,8 @@ services:
         value: /var/data
       - key: LINE_NOTIFICATION_MODE
         value: owner_only
-      - key: LINE_OWNER_USER_ID
-        value: U948eeac22814f357eb8ccaca42e3db8a
-      - key: LINE_OWNER_GAS_ALERT_ONLY
-        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
       - key: LINE_CHANNEL_ID
         sync: false
       - key: LINE_CHANNEL_SECRET

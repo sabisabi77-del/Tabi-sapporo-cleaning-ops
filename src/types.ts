@@ -1,6 +1,20 @@
-export type TaskStatus = 'scheduled' | 'in_progress' | 'completed' | 'verified' | 'issue';
+export type AppMode =
+  | 'schedule'
+  | 'emergency'
+  | 'photo_check'
+  | 'evaluation'
+  | 'rewards'
+  | 'manual'
+  | 'cleaner';
 
-export type AppMode = 'schedule' | 'quality' | 'cleaner' | 'rewards' | 'line_settings';
+export type UserRole = 'admin' | 'manager' | 'cleaner';
+
+export interface AuthUser {
+  role: UserRole;
+  displayName: string;
+  region: 'sapporo';
+  allowedFacilities: string[];
+}
 
 export interface SheetSyncConfig {
   sheetUrl: string;
@@ -9,15 +23,6 @@ export interface SheetSyncConfig {
   lastFormat: string | null;
   lastReservationCount: number;
   lastDateRange: { from: string; to: string; totalDays: number } | null;
-}
-
-export type UserRole = 'admin' | 'manager' | 'cleaner';
-
-export interface AuthUser {
-  role: UserRole;
-  displayName: string;
-  region: 'bali' | 'sapporo';
-  allowedFacilities: string[];
 }
 
 export interface Facility {
@@ -45,9 +50,12 @@ export interface RoomSetupStandard {
   roomId: string;
   roomCode: string;
   bedConfig: string;
-  requiredPhotoAngles: string[];
+  furnitureItems: string[];
+  equipmentItems: string[];
+  amenityItems: string[];
   setupNotes: string;
   referencePhotos: RoomReferencePhoto[];
+  updatedAt?: string;
 }
 
 export interface Room {
@@ -57,11 +65,6 @@ export interface Room {
   slug: string;
   buildingName: string;
   roomNumber: string;
-  roomType?: string;
-  bedSetup?: string;
-  utensilSets?: number;
-  extraBedAllowed?: boolean;
-  hotWaterType?: string;
   address: string;
   floor: number;
   bedrooms: number;
@@ -77,22 +80,11 @@ export interface Room {
   };
 }
 
-export interface ChecklistItem {
-  id: string;
-  label: string;
-  done: boolean;
-}
-
 export interface RoomInfo {
   id: string;
   roomCode: string;
   buildingName: string;
   roomNumber: string;
-  roomType?: string;
-  bedSetup?: string;
-  utensilSets?: number;
-  extraBedAllowed?: boolean;
-  hotWaterType?: string;
   address: string;
   floor: number;
   bedrooms: number;
@@ -135,20 +127,11 @@ export interface CleaningTask {
   deadlineTime: string;
   isSameDayTurnover: boolean;
   assignedStaffName: string;
-  assignedStaffNames?: string[];
-  status: TaskStatus;
+  assignedStaffNames: string[];
   rewardAmountJpy: number;
-  checklist: ChecklistItem[];
+  perStaffRewardJpy?: number;
   issueReport: string;
-  supplyShortages?: string[];
-  cleanerNote?: string;
   completionPhotos?: string[];
-  qualityScore?: number;
-  qualityStars?: number;
-  qualityComment?: string;
-  completedAt: string | null;
-  startedAt?: string | null;
-  verifiedAt?: string | null;
   manualTask?: boolean;
   roomInfo?: RoomInfo | null;
   reservationInfo?: ReservationInfo | null;
@@ -164,6 +147,7 @@ export interface SyncStatus {
 export interface StaffMember {
   id: string;
   name: string;
+  aliases?: string[];
   phone: string;
   areaFocus: string;
   facilityIds?: string[];
@@ -175,16 +159,22 @@ export interface StaffMember {
   color: string;
 }
 
-export interface StaffConfig {
-  staff: StaffMember[];
-  allStaff?: StaffMember[];
-  groupedByFacility?: Record<string, StaffMember[]>;
-  defaultRewardByBedrooms: Record<string, number>;
-  roomRewardOverrides: Record<string, number>;
-  defaultChecklistTemplate: Array<{ id: string; label: string }>;
+export interface ManualChecklistSection {
+  id: string;
+  title: string;
+  items: string[];
 }
 
-export interface EvaluationCriterion {
+export interface StaffConfig {
+  staff: StaffMember[];
+  defaultRewardByBedrooms: Record<string, number>;
+  transportAllowancePerDayJpy: number;
+  multiStaffSplitMode?: 'split_evenly';
+  roomRewardOverrides: Record<string, number>;
+  manualChecklistSections: ManualChecklistSection[];
+}
+
+export interface PhotoCheckCriterion {
   id: string;
   label: string;
   maxPoints: number;
@@ -193,9 +183,9 @@ export interface EvaluationCriterion {
 
 export interface QualityStandardsResponse {
   facilityId: string;
-  criteria: EvaluationCriterion[];
-  dailyTodos: Array<{ id: string; label: string }>;
+  photoCheckCriteria: PhotoCheckCriterion[];
   roomStandards: Record<string, RoomSetupStandard>;
+  geminiVisionEnabled: boolean;
 }
 
 export interface PhotoReportPhoto {
@@ -206,14 +196,18 @@ export interface PhotoReportPhoto {
   caption: string;
 }
 
-export interface PhotoReportEvaluation {
-  criteriaScores: Record<string, number>;
-  totalScore: number;
-  stars: number;
+export interface PhotoAiCheckResult {
+  mode: 'gemini_vision' | 'assisted_fallback' | 'assisted_manual' | 'manual';
+  model: string | null;
+  itemScores: Record<string, number>;
+  itemNotes: Record<string, string>;
+  layoutDiffs: string[];
+  totalScore50: number;
+  summary: string;
+  checkedAt: string;
   inspectorName: string;
-  comment: string;
-  evaluatedAt: string;
-  sentToLineAt: string | null;
+  referencePhotosUsed?: number;
+  submittedPhotosAnalyzed?: number;
 }
 
 export interface PhotoReportSession {
@@ -223,13 +217,10 @@ export interface PhotoReportSession {
   groupName: string;
   lineUserId: string;
   lineDisplayName: string;
-  postedByLineName?: string;
   linePictureUrl: string;
   staffId: string | null;
-  staffNames?: string[];
+  staffNames: string[];
   staffName: string;
-  doubleCheckerName?: string;
-  cleaningType?: 'turnover' | 'checkout' | 'pre_checkin' | 'stayover' | 'general_clean' | string;
   roomId: string | null;
   roomCode: string;
   roomNumber: string;
@@ -238,14 +229,10 @@ export interface PhotoReportSession {
   startedAt: string;
   endedAt: string;
   lastActivityAt: string;
-  reportMode: 'photo_only' | 'text_and_photo';
   photos: PhotoReportPhoto[];
-  messages: Array<{ id: string; text: string; phase: string | null; receivedAt: string }>;
-  gasLpgVerified?: boolean;
-  checkedPhotoAngles?: string[];
-  status: 'pending_review' | 'reviewed' | 'rework_needed';
-  evaluation: PhotoReportEvaluation | null;
-  source: 'line' | 'mobile_camera' | 'direct_camera';
+  messages: Array<{ id: string; text: string; receivedAt: string }>;
+  aiCheck: PhotoAiCheckResult | null;
+  source: string;
 }
 
 export interface LineGroupBinding {
@@ -269,190 +256,113 @@ export interface LineStatusResponse {
   channelId: string;
   hasChannelSecret: boolean;
   hasChannelAccessToken: boolean;
-  groupNotificationMode: 'owner_only' | 'group_enabled';
-  ownerLineUserId: string;
-  webhookPath: string;
-  publicBaseUrl: string;
+  silentModeLocked: boolean;
   autoReplyEnabled: boolean;
   autoNotifyEvaluation: boolean;
+  webhookPath: string;
+  publicBaseUrl: string;
   lastWebhookAt: string | null;
+  lastError?: string | null;
   groupBindings: LineGroupBinding[];
   pendingLineUsers: PendingLineUser[];
 }
 
-export interface OwnerAlertItem {
+export interface EmergencyShiftsResponse {
+  facilityId: string;
+  updatedAt: string;
+  members: string[];
+  assignments: Record<string, string>;
+  notes: Record<string, string>;
+  monthCounts: Record<string, number>;
+}
+
+export type ReviewPlatform = 'airbnb' | 'google' | 'booking' | 'trip' | 'agoda';
+
+export interface GuestReviewItem {
   id: string;
   facilityId: string;
-  category: string;
-  title: string;
-  message: string;
-  date: string;
+  roomId: string | null;
   roomCode: string;
-  staffName: string;
-  read: boolean;
+  platform: ReviewPlatform;
+  platformLabel: string;
+  scaleMax: 5 | 10;
+  rawScore: number;
+  normalizedScore50: number;
+  checkInDate: string;
+  checkOutDate: string;
+  reviewDate: string;
+  guestName: string;
+  comment: string;
+  matchedTaskId: string | null;
+  matchedSessionId: string | null;
+  matchedCleaningDate: string | null;
+  daysBeforeCheckIn: number | null;
+  matchedStaffNames: string[];
+  matchMethod: string;
   createdAt: string;
 }
 
-export interface DailyOperationRoomRow {
-  roomId: string;
-  roomCode: string;
-  roomNumber: string;
-  roomType: string;
-  bedSetup: string;
-  cleaningType: string;
-  hasCheckOut: boolean;
-  hasCheckIn: boolean;
-  isStaying: boolean;
-  taskId: string | null;
-  taskStatus: string;
-  deadlineTime: string;
-  cleanedByStaffNames?: string[];
-  cleanedByStaff: string;
-  doubleCheckerName: string;
-  sessionId: string | null;
-  photoCount: number;
-  startedAt: string | null;
-  endedAt: string | null;
-  gasLpgVerified: boolean;
-  qualityScore: number | null;
-  qualityStars: number | null;
-  reworkNeeded: boolean;
-}
-
-export interface DailyOperationsResponse {
-  facilityId: string;
-  date: string;
-  dailyShift: DailyShiftRecord | null;
-  roomBoard: DailyOperationRoomRow[];
-  unmappedSessionsCount: number;
-  ownerAlerts: OwnerAlertItem[];
-}
-
-export interface MonthlyStaffMatrixRow {
-  staffName: string;
+export interface IncentiveStaffRow {
   staffId: string | null;
-  role: string;
-  contractEndDate: string | null;
-  color: string;
-  totalWorkDays: number;
-  morningCount: number;
-  noonCount: number;
-  nightCount: number;
-  offCount: number;
-  cleaningCount: number;
-  doubleCheckCount: number;
-  evaluatedCount: number;
-  avgQualityScore: number | null;
-  avgQualityStars: number | null;
-  pass95Rate: number | null;
-  missingGasCount: number;
-  reworkCount: number;
-  dailyShiftCodes: Record<string, string>;
-}
-
-export interface DailyAuditTodoItem {
-  id: string;
-  label: string;
-  done: boolean;
-  autoChecked: boolean;
-  autoReason: string;
-}
-
-export interface DailyAuditStaffScore {
   staffName: string;
-  shiftSlot?: string;
-  assignedTasks: number;
-  completedTasks: number;
-  photoSessions: number;
-  photoCount: number;
-  evaluatedCount: number;
-  avgQualityScore: number | null;
-  avgStars: number | null;
-  missingGasCount?: number;
-  reworkCount: number;
-  issueCount: number;
-  rooms: string[];
-  dailyScore: number;
+  role: string;
+  color: string;
+  cleaningCount: number;
+  photoEvalCount: number;
+  avgPhoto50: number | null;
+  guestReviewCount: number;
+  avgGuest50: number | null;
+  hasBoth: boolean;
+  totalScore100: number | null;
+  rank: 'S' | 'A' | 'B' | 'C' | '-';
+  photoRecords: Array<{
+    sessionId: string;
+    reportDate: string;
+    roomCode: string;
+    score50: number;
+    summary: string;
+  }>;
+  reviewRecords: Array<{
+    reviewId: string;
+    roomCode: string;
+    platform: ReviewPlatform;
+    rawScore: number;
+    scaleMax: number;
+    normalizedScore50: number;
+    checkInDate: string;
+    matchedCleaningDate: string | null;
+    comment: string;
+  }>;
 }
 
-export interface DailyAuditReport {
-  id: string;
-  facilityId: string;
-  date: string;
-  auditedAt: string;
-  targetScore?: number;
-  overallScore: number;
-  grade: 'S' | 'A' | 'B' | 'C' | 'D';
-  breakdown: {
-    timelinessScore: number;
-    photoScore: number;
-    qualityScore: number;
-    todoScore: number;
+export interface IncentiveEvaluationResponse {
+  month: string;
+  generatedAt: string;
+  verificationStats: {
+    totalReviews: number;
+    autoMatchedReviews: number;
+    unmatchedReviews: number;
+    matchRatePercent: number | null;
   };
-  metrics: {
-    totalTasks: number;
-    completedTasks: number;
-    onTimeCount: number;
-    delayedCount: number;
-    photoSessionsCount: number;
-    totalPhotos: number;
-    evaluatedSessionsCount: number;
-    missingGasCount?: number;
-    shortPhotoSessionsCount?: number;
-    reworkCount: number;
-    issueTaskCount: number;
-    doneTodos: number;
-    totalTodos: number;
-  };
-  todos: DailyAuditTodoItem[];
-  staffScores: DailyAuditStaffScore[];
-  findings: string[];
-}
-
-export interface ShiftMemberToken {
-  name: string;
-  timeNote: string;
-}
-
-export interface DailyShiftRecord {
-  id: string;
-  facilityId: string;
-  date: string;
-  shiftHours: {
-    morning: string;
-    noon: string;
-    night: string;
-  };
-  shifts: {
-    morning: ShiftMemberToken[];
-    noon: ShiftMemberToken[];
-    night: ShiftMemberToken[];
-    off: ShiftMemberToken[];
-  };
-  rawText: string;
-  savedAt?: string;
+  rows: IncentiveStaffRow[];
 }
 
 export interface MonthlyStaffAggregation {
   staffName: string;
   staffId: string | null;
+  role: string;
   active: boolean;
   color: string;
-  totalTasks: number;
-  completedCount: number;
-  verifiedCount: number;
-  confirmedCount: number;
-  scheduledCount: number;
-  inProgressCount: number;
-  issueCount: number;
+  totalRooms: number;
+  soloRooms: number;
+  sharedRooms: number;
   sameDayTurnoverCount: number;
-  confirmedRewardJpy: number;
-  projectedTotalRewardJpy: number;
-  avgRewardJpy: number;
+  workDays: number;
+  workDates: string[];
+  cleaningRewardJpy: number;
+  transportAllowanceJpy: number;
+  totalPayoutJpy: number;
   roomCodes: string[];
-  evaluatedCount?: number;
-  avgQualityScore?: number | null;
-  avgQualityStars?: number | null;
 }
 
 export interface MonthlyRoomAggregation {
@@ -464,12 +374,8 @@ export interface MonthlyRoomAggregation {
   bedrooms: number;
   defaultRewardJpy: number;
   totalTasks: number;
-  completedOrVerifiedCount: number;
-  scheduledOrInProgressCount: number;
-  issueCount: number;
   sameDayTurnoverCount: number;
-  confirmedRewardJpy: number;
-  projectedTotalRewardJpy: number;
+  totalRewardJpy: number;
 }
 
 export interface MonthlyReportResponse {
@@ -477,15 +383,14 @@ export interface MonthlyReportResponse {
     month: string;
     facilityId: string;
     totalTasks: number;
-    completedOrVerifiedTasks: number;
-    scheduledOrInProgressTasks: number;
-    issueTasks: number;
+    assignedTasks: number;
+    unassignedTasks: number;
     sameDayTurnoverTasks: number;
-    confirmedRewardJpy: number;
-    projectedTotalRewardJpy: number;
+    cleaningRewardTotalJpy: number;
+    transportAllowanceTotalJpy: number;
+    grandTotalPayoutJpy: number;
+    transportRatePerDayJpy: number;
   };
-  daysInMonth?: number;
-  staffMonthlyMatrix?: MonthlyStaffMatrixRow[];
   byStaff: MonthlyStaffAggregation[];
   byRoom: MonthlyRoomAggregation[];
   tasks: CleaningTask[];

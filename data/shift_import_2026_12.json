@@ -1,0 +1,1437 @@
+{
+  "facilityId": "tabitabi-sapporo",
+  "version": "2026-12-v1",
+  "updatedAt": "2026-12-22T11:15:00+09:00",
+  "tasks": [
+    {
+      "id": "CLN-202612-001",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "reservationId": null,
+      "cleaningDate": "2026-12-06",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-002",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2003",
+      "roomCode": "A2003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-06",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-003",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2402",
+      "roomCode": "AT2402",
+      "reservationId": null,
+      "cleaningDate": "2026-12-07",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-004",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "reservationId": null,
+      "cleaningDate": "2026-12-07",
+      "deadlineTime": "14:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "In 14:00",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-005",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1203",
+      "roomCode": "A1203",
+      "reservationId": null,
+      "cleaningDate": "2026-12-09",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-006",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1802",
+      "roomCode": "A1802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-09",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 2500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-007",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "reservationId": null,
+      "cleaningDate": "2026-12-09",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-008",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2102",
+      "roomCode": "A2102",
+      "reservationId": null,
+      "cleaningDate": "2026-12-11",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-009",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "reservationId": null,
+      "cleaningDate": "2026-12-12",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-010",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "reservationId": null,
+      "cleaningDate": "2026-12-13",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-011",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2201",
+      "roomCode": "AT2201",
+      "reservationId": null,
+      "cleaningDate": "2026-12-13",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-012",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2404",
+      "roomCode": "AT2404",
+      "reservationId": null,
+      "cleaningDate": "2026-12-13",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-013",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2501",
+      "roomCode": "AT2501",
+      "reservationId": null,
+      "cleaningDate": "2026-12-13",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-014",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3207",
+      "roomCode": "AT3207",
+      "reservationId": null,
+      "cleaningDate": "2026-12-13",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-015",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a703",
+      "roomCode": "A703",
+      "reservationId": null,
+      "cleaningDate": "2026-12-14",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-016",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2606",
+      "roomCode": "AT2606",
+      "reservationId": null,
+      "cleaningDate": "2026-12-14",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-017",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2702",
+      "roomCode": "AT2702",
+      "reservationId": null,
+      "cleaningDate": "2026-12-14",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-018",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1802",
+      "roomCode": "A1802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-16",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 2500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-019",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2003",
+      "roomCode": "A2003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-16",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-020",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "reservationId": null,
+      "cleaningDate": "2026-12-16",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-021",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2805",
+      "roomCode": "AT2805",
+      "reservationId": null,
+      "cleaningDate": "2026-12-16",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-022",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "reservationId": null,
+      "cleaningDate": "2026-12-17",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-023",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "reservationId": null,
+      "cleaningDate": "2026-12-17",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-024",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1203",
+      "roomCode": "A1203",
+      "reservationId": null,
+      "cleaningDate": "2026-12-17",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-025",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2802",
+      "roomCode": "AT2802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-17",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-026",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2102",
+      "roomCode": "A2102",
+      "reservationId": null,
+      "cleaningDate": "2026-12-18",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-027",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2402",
+      "roomCode": "AT2402",
+      "reservationId": null,
+      "cleaningDate": "2026-12-19",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-028",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "reservationId": null,
+      "cleaningDate": "2026-12-19",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-029",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2606",
+      "roomCode": "AT2606",
+      "reservationId": null,
+      "cleaningDate": "2026-12-19",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-030",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-s61003",
+      "roomCode": "S6 1003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-19",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-031",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3207",
+      "roomCode": "AT3207",
+      "reservationId": null,
+      "cleaningDate": "2026-12-20",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-032",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "reservationId": null,
+      "cleaningDate": "2026-12-20",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-033",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1903",
+      "roomCode": "A1903",
+      "reservationId": null,
+      "cleaningDate": "2026-12-20",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-034",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2003",
+      "roomCode": "A2003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-20",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-035",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2102",
+      "roomCode": "A2102",
+      "reservationId": null,
+      "cleaningDate": "2026-12-20",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-036",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "reservationId": null,
+      "cleaningDate": "2026-12-20",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-037",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1802",
+      "roomCode": "A1802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-21",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 2500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-038",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2802",
+      "roomCode": "AT2802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-21",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-039",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2805",
+      "roomCode": "AT2805",
+      "reservationId": null,
+      "cleaningDate": "2026-12-21",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-040",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a703",
+      "roomCode": "A703",
+      "reservationId": null,
+      "cleaningDate": "2026-12-22",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-041",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2404",
+      "roomCode": "AT2404",
+      "reservationId": null,
+      "cleaningDate": "2026-12-22",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-042",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2501",
+      "roomCode": "AT2501",
+      "reservationId": null,
+      "cleaningDate": "2026-12-22",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-043",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "reservationId": null,
+      "cleaningDate": "2026-12-22",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-044",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2702",
+      "roomCode": "AT2702",
+      "reservationId": null,
+      "cleaningDate": "2026-12-22",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-045",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3307",
+      "roomCode": "AT3307",
+      "reservationId": null,
+      "cleaningDate": "2026-12-22",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-046",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2205",
+      "roomCode": "AT2205",
+      "reservationId": null,
+      "cleaningDate": "2026-12-23",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-047",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1203",
+      "roomCode": "A1203",
+      "reservationId": null,
+      "cleaningDate": "2026-12-23",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-048",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2201",
+      "roomCode": "AT2201",
+      "reservationId": null,
+      "cleaningDate": "2026-12-23",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-049",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1903",
+      "roomCode": "A1903",
+      "reservationId": null,
+      "cleaningDate": "2026-12-25",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-050",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "reservationId": null,
+      "cleaningDate": "2026-12-25",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-051",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a703",
+      "roomCode": "A703",
+      "reservationId": null,
+      "cleaningDate": "2026-12-26",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-052",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2606",
+      "roomCode": "AT2606",
+      "reservationId": null,
+      "cleaningDate": "2026-12-26",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-053",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3207",
+      "roomCode": "AT3207",
+      "reservationId": null,
+      "cleaningDate": "2026-12-26",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-054",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-s61003",
+      "roomCode": "S6 1003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-26",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-055",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2501",
+      "roomCode": "AT2501",
+      "reservationId": null,
+      "cleaningDate": "2026-12-26",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-056",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3307",
+      "roomCode": "AT3307",
+      "reservationId": null,
+      "cleaningDate": "2026-12-26",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-057",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "reservationId": null,
+      "cleaningDate": "2026-12-27",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-058",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2003",
+      "roomCode": "A2003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-27",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-059",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2402",
+      "roomCode": "AT2402",
+      "reservationId": null,
+      "cleaningDate": "2026-12-27",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-060",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "reservationId": null,
+      "cleaningDate": "2026-12-27",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-061",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3002",
+      "roomCode": "AT3002",
+      "reservationId": null,
+      "cleaningDate": "2026-12-27",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-062",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2201",
+      "roomCode": "AT2201",
+      "reservationId": null,
+      "cleaningDate": "2026-12-28",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-063",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3207",
+      "roomCode": "AT3207",
+      "reservationId": null,
+      "cleaningDate": "2026-12-28",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-064",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1802",
+      "roomCode": "A1802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-28",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 2500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-065",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1203",
+      "roomCode": "A1203",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-066",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2205",
+      "roomCode": "AT2205",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-067",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2404",
+      "roomCode": "AT2404",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-068",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "13:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "In 13:00",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-069",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2606",
+      "roomCode": "AT2606",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [],
+      "assignedStaffName": "未割当",
+      "rewardAmountJpy": 3500,
+      "issueReport": "要スタッフ割当",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-070",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-s61003",
+      "roomCode": "S6 1003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-071",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2702",
+      "roomCode": "AT2702",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-072",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2802",
+      "roomCode": "AT2802",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-073",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2805",
+      "roomCode": "AT2805",
+      "reservationId": null,
+      "cleaningDate": "2026-12-29",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-074",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1903",
+      "roomCode": "A1903",
+      "reservationId": null,
+      "cleaningDate": "2026-12-30",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-075",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2102",
+      "roomCode": "A2102",
+      "reservationId": null,
+      "cleaningDate": "2026-12-30",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明"
+      ],
+      "assignedStaffName": "廣内 敏明",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-076",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "reservationId": null,
+      "cleaningDate": "2026-12-31",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-077",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-a2003",
+      "roomCode": "A2003",
+      "reservationId": null,
+      "cleaningDate": "2026-12-31",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "岡本幸子"
+      ],
+      "assignedStaffName": "岡本幸子",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-078",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "reservationId": null,
+      "cleaningDate": "2026-12-31",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-079",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at3307",
+      "roomCode": "AT3307",
+      "reservationId": null,
+      "cleaningDate": "2026-12-31",
+      "deadlineTime": "15:00",
+      "isSameDayTurnover": true,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-080",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2201",
+      "roomCode": "AT2201",
+      "reservationId": null,
+      "cleaningDate": "2026-12-31",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    },
+    {
+      "id": "CLN-202612-081",
+      "facilityId": "tabitabi-sapporo",
+      "roomId": "sapporo-at2404",
+      "roomCode": "AT2404",
+      "reservationId": null,
+      "cleaningDate": "2026-12-31",
+      "deadlineTime": "16:00",
+      "isSameDayTurnover": false,
+      "assignedStaffNames": [
+        "廣内 敏明",
+        "廣内 美穂"
+      ],
+      "assignedStaffName": "廣内 敏明, 廣内 美穂",
+      "rewardAmountJpy": 3500,
+      "issueReport": "",
+      "shiftSheetImportVersion": "2026-12-v1"
+    }
+  ]
+}

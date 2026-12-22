@@ -1,47 +1,66 @@
-import { toJstIsoString } from './dataStore.js';
-
-export const STATUS_LABELS = {
-  scheduled: '予定',
-  in_progress: '清掃中',
-  completed: '完了',
-  verified: '確認済',
-  issue: '問題あり',
-};
+import {
+  DEFAULT_TRANSPORT_ALLOWANCE_JPY,
+  SAPPORO_DEFAULT_REWARDS,
+  toJstIsoString,
+} from './dataStore.js';
 
 export function resolveRoomRewardJpy(room, staffConfig) {
   if (!room) {
-    return staffConfig?.defaultRewardByBedrooms?.['2'] ?? 5500;
+    return staffConfig?.defaultRewardByBedrooms?.['2'] ?? SAPPORO_DEFAULT_REWARDS['2'];
   }
   const overrides = staffConfig?.roomRewardOverrides || {};
   if (typeof overrides[room.id] === 'number' && overrides[room.id] >= 0) {
     return overrides[room.id];
   }
-  const byBedrooms = staffConfig?.defaultRewardByBedrooms || {};
+  const byBedrooms = staffConfig?.defaultRewardByBedrooms || SAPPORO_DEFAULT_REWARDS;
   const bedroomKey = String(room.bedrooms ?? 2);
   if (typeof byBedrooms[bedroomKey] === 'number') {
     return byBedrooms[bedroomKey];
   }
-  return 5500;
+  return SAPPORO_DEFAULT_REWARDS[bedroomKey] ?? 3500;
 }
 
-export function buildDefaultChecklist(staffConfig, facilityId = 'tabitabi-sapporo') {
-  const facilityTpl = staffConfig?.facilityChecklists?.[facilityId];
-  const template = Array.isArray(facilityTpl) && facilityTpl.length > 0
-    ? facilityTpl
-    : Array.isArray(staffConfig?.defaultChecklistTemplate)
-      ? staffConfig.defaultChecklistTemplate
-      : [
-          { id: 'linen', label: 'リネン・タオル全交換（ベッドメイク）' },
-          { id: 'bath', label: 'バス・トイレ・洗面所 清掃＆アメニティ補充' },
-          { id: 'kitchen', label: 'キッチン・食器・冷蔵庫内チェック' },
-          { id: 'trash', label: 'ゴミ回収・分別袋セット' },
-          { id: 'wifi_key', label: 'Wi-Fiルーター・家電動作確認＆鍵チェック' },
-        ];
-  return template.map((item) => ({
-    id: item.id,
-    label: item.label,
-    done: false,
-  }));
+export function extractTaskStaffList(task) {
+  if (Array.isArray(task?.assignedStaffNames) && task.assignedStaffNames.length > 0) {
+    return Array.from(
+      new Set(
+        task.assignedStaffNames
+          .map((n) => String(n || '').trim())
+          .filter((n) => n && n !== '未割当')
+      )
+    );
+  }
+  return Array.from(
+    new Set(
+      String(task?.assignedStaffName || '')
+        .split(/[,、&/]+/)
+        .map((n) => n.trim())
+        .filter((n) => n && n !== '未割当')
+    )
+  );
+}
+
+/**
+ * Bulk-applies current room pricing (1LDK ¥2,500 / 2LDK ¥3,500 / 3LDK ¥4,500 + overrides)
+ * to all existing Sapporo tasks.
+ */
+export function bulkApplyRewardsToTasks(tasks, rooms, staffConfig) {
+  const roomById = new Map((rooms || []).map((r) => [r.id, r]));
+  const roomByCode = new Map((rooms || []).map((r) => [r.roomCode, r]));
+  let updatedCount = 0;
+
+  const nextTasks = (tasks || []).map((task) => {
+    if ((task.facilityId || 'tabitabi-sapporo') !== 'tabitabi-sapporo') return task;
+    const room = roomById.get(task.roomId) || roomByCode.get(task.roomCode) || null;
+    const targetReward = resolveRoomRewardJpy(room, staffConfig);
+    if (Number(task.rewardAmountJpy) !== targetReward) {
+      updatedCount += 1;
+      return { ...task, rewardAmountJpy: targetReward };
+    }
+    return task;
+  });
+
+  return { nextTasks, updatedCount };
 }
 
 function generateNextTaskId(cleaningDate, usedIds) {
@@ -115,7 +134,11 @@ export function computeSyncPlan({
     if (task.reservationId && !task.manualTask) {
       existingByResId.set(task.reservationId, task);
     }
-    if (task.roomId && task.cleaningDate && !existingByRoomDate.has(`${task.roomId}__${task.cleaningDate}`)) {
+    if (
+      task.roomId &&
+      task.cleaningDate &&
+      !existingByRoomDate.has(`${task.roomId}__${task.cleaningDate}`)
+    ) {
       existingByRoomDate.set(`${task.roomId}__${task.cleaningDate}`, task);
     }
   }
@@ -136,16 +159,13 @@ export function computeSyncPlan({
       task.reservationId.startsWith('RES-202612-') &&
       !activeResIds.has(task.reservationId);
     const isCancelled =
-      task.reservationId &&
-      cancelledReservationIds.has(task.reservationId) &&
-      task.status === 'scheduled';
+      task.reservationId && cancelledReservationIds.has(task.reservationId);
     const isOrphanedUnassigned =
       task.reservationId &&
       !task.manualTask &&
       !activeResIds.has(task.reservationId) &&
       !activeRoomDates.has(`${task.roomId}__${task.cleaningDate}`) &&
-      task.status === 'scheduled' &&
-      (!task.assignedStaffName || task.assignedStaffName === '未割当');
+      extractTaskStaffList(task).length === 0;
 
     if (isDemoSeedTask || isCancelled || isOrphanedUnassigned) {
       removals.push(task.id);
@@ -171,12 +191,10 @@ export function computeSyncPlan({
         cleaningDate: res.checkOutDate,
         deadlineTime: expectedDeadline,
         isSameDayTurnover,
+        assignedStaffNames: [],
         assignedStaffName: '未割当',
-        status: 'scheduled',
         rewardAmountJpy: resolveRoomRewardJpy(room, staffConfig),
-        checklist: buildDefaultChecklist(staffConfig, facilityId),
         issueReport: '',
-        completedAt: null,
       });
     } else {
       const patch = {};
@@ -189,11 +207,7 @@ export function computeSyncPlan({
       } else if (isSameDayTurnover && existing.deadlineTime !== checkInTime) {
         patch.deadlineTime = checkInTime;
       }
-      if (
-        existing.status === 'scheduled' &&
-        res.checkOutDate &&
-        existing.cleaningDate !== res.checkOutDate
-      ) {
+      if (res.checkOutDate && existing.cleaningDate !== res.checkOutDate) {
         patch.cleaningDate = res.checkOutDate;
       }
       if (Object.keys(patch).length > 0) {
@@ -227,11 +241,10 @@ export function applySyncPlan(cleaningTasksData, plan) {
     });
 
   nextTasks.push(...plan.creations);
-
   nextTasks.sort(compareTasks);
 
   return {
-    facilityId: cleaningTasksData?.facilityId || 'tabitabi-sapporo',
+    facilityId: 'tabitabi-sapporo',
     updatedAt: toJstIsoString(),
     tasks: nextTasks,
   };
@@ -247,7 +260,7 @@ export function compareTasks(a, b) {
   return (a.roomCode || '').localeCompare(b.roomCode || '');
 }
 
-export function enrichTasks({ tasks, rooms, reservationsData, facilityId }) {
+export function enrichTasks({ tasks, rooms, reservationsData, facilityId = 'tabitabi-sapporo' }) {
   const roomById = new Map(rooms.map((r) => [r.id, r]));
   const roomByCode = new Map(rooms.map((r) => [r.roomCode, r]));
 
@@ -273,18 +286,16 @@ export function enrichTasks({ tasks, rooms, reservationsData, facilityId }) {
           (r.roomId === task.roomId || (r.roomCode && r.roomCode === task.roomCode))
       ) || null;
 
-    const assignedStaffNames =
-      Array.isArray(task.assignedStaffNames) && task.assignedStaffNames.length > 0
-        ? task.assignedStaffNames.filter((n) => n && n !== '未割当')
-        : String(task.assignedStaffName || '')
-            .split(/[,、&/]+/)
-            .map((n) => n.trim())
-            .filter((n) => n && n !== '未割当');
+    const assignedStaffNames = extractTaskStaffList(task);
+    const staffCount = assignedStaffNames.length;
+    const reward = Number(task.rewardAmountJpy) || 0;
+    const perStaffRewardJpy = staffCount > 0 ? Math.round(reward / staffCount) : reward;
 
     return {
       ...task,
       assignedStaffNames,
-      assignedStaffName: assignedStaffNames.length > 0 ? assignedStaffNames.join(', ') : '未割当',
+      assignedStaffName: staffCount > 0 ? assignedStaffNames.join(', ') : '未割当',
+      perStaffRewardJpy,
       roomInfo: room
         ? {
             id: room.id,
@@ -324,6 +335,11 @@ export function enrichTasks({ tasks, rooms, reservationsData, facilityId }) {
   });
 }
 
+/**
+ * Piece-rate reward aggregation for Sapporo 23 rooms:
+ * - Room price: 1LDK ¥2,500 / 2LDK ¥3,500 / 3LDK ¥4,500 (split evenly across assigned cleaners)
+ * - Transport allowance: ¥1,000 per unique working day per assigned staff member
+ */
 export function aggregateMonthlyReport({
   tasks,
   rooms,
@@ -331,50 +347,70 @@ export function aggregateMonthlyReport({
   facilityId = 'tabitabi-sapporo',
   month,
 }) {
+  const transportRate =
+    typeof staffConfig?.transportAllowancePerDayJpy === 'number'
+      ? staffConfig.transportAllowancePerDayJpy
+      : DEFAULT_TRANSPORT_ALLOWANCE_JPY;
+
   const filteredTasks = tasks
     .filter((t) => (t.facilityId || 'tabitabi-sapporo') === facilityId)
     .filter((t) => (month ? (t.cleaningDate || '').startsWith(month) : true))
     .sort(compareTasks);
 
-  const isConfirmedStatus = (status) => status === 'completed' || status === 'verified';
-
   const summary = {
     month: month || 'all',
     facilityId,
     totalTasks: filteredTasks.length,
-    completedOrVerifiedTasks: 0,
-    scheduledOrInProgressTasks: 0,
-    issueTasks: 0,
+    assignedTasks: 0,
+    unassignedTasks: 0,
     sameDayTurnoverTasks: 0,
-    confirmedRewardJpy: 0,
-    projectedTotalRewardJpy: 0,
+    cleaningRewardTotalJpy: 0,
+    transportAllowanceTotalJpy: 0,
+    grandTotalPayoutJpy: 0,
+    transportRatePerDayJpy: transportRate,
   };
 
   const staffMap = new Map();
-  const facilityRegisteredStaff = (staffConfig?.staff || []).filter(
-    (s) =>
-      !Array.isArray(s.facilityIds) ||
-      s.facilityIds.length === 0 ||
-      s.facilityIds.includes(facilityId)
-  );
-  for (const s of facilityRegisteredStaff) {
+  for (const s of staffConfig?.staff || []) {
     staffMap.set(s.name, {
       staffName: s.name,
       staffId: s.id,
+      role: s.role || '清掃スタッフ',
       active: s.active !== false,
       color: s.color || '#64748b',
-      totalTasks: 0,
-      completedCount: 0,
-      verifiedCount: 0,
-      scheduledCount: 0,
-      inProgressCount: 0,
-      issueCount: 0,
+      totalRooms: 0,
+      soloRooms: 0,
+      sharedRooms: 0,
       sameDayTurnoverCount: 0,
-      confirmedRewardJpy: 0,
-      projectedTotalRewardJpy: 0,
+      workDatesSet: new Set(),
+      cleaningRewardJpy: 0,
+      transportAllowanceJpy: 0,
+      totalPayoutJpy: 0,
       roomCodes: [],
     });
   }
+
+  const ensureStaffEntry = (staffName) => {
+    if (!staffMap.has(staffName)) {
+      staffMap.set(staffName, {
+        staffName,
+        staffId: staffName === '未割当' ? 'UNASSIGNED' : null,
+        role: staffName === '未割当' ? '割当待ち' : '清掃スタッフ',
+        active: staffName !== '未割当',
+        color: staffName === '未割当' ? '#94a3b8' : '#334155',
+        totalRooms: 0,
+        soloRooms: 0,
+        sharedRooms: 0,
+        sameDayTurnoverCount: 0,
+        workDatesSet: new Set(),
+        cleaningRewardJpy: 0,
+        transportAllowanceJpy: 0,
+        totalPayoutJpy: 0,
+        roomCodes: [],
+      });
+    }
+    return staffMap.get(staffName);
+  };
 
   const roomMap = new Map();
   for (const room of rooms) {
@@ -387,58 +423,45 @@ export function aggregateMonthlyReport({
       bedrooms: room.bedrooms,
       defaultRewardJpy: resolveRoomRewardJpy(room, staffConfig),
       totalTasks: 0,
-      completedOrVerifiedCount: 0,
-      scheduledOrInProgressCount: 0,
-      issueCount: 0,
       sameDayTurnoverCount: 0,
-      confirmedRewardJpy: 0,
-      projectedTotalRewardJpy: 0,
+      totalRewardJpy: 0,
     });
   }
 
   for (const task of filteredTasks) {
     const reward = Number(task.rewardAmountJpy) || 0;
-    const confirmed = isConfirmedStatus(task.status);
+    const assigned = extractTaskStaffList(task);
 
-    if (confirmed) summary.completedOrVerifiedTasks += 1;
-    else if (task.status === 'issue') summary.issueTasks += 1;
-    else summary.scheduledOrInProgressTasks += 1;
     if (task.isSameDayTurnover) summary.sameDayTurnoverTasks += 1;
+    summary.cleaningRewardTotalJpy += reward;
 
-    summary.projectedTotalRewardJpy += reward;
-    if (confirmed) summary.confirmedRewardJpy += reward;
+    if (assigned.length === 0) {
+      summary.unassignedTasks += 1;
+      const unassignedEntry = ensureStaffEntry('未割当');
+      unassignedEntry.totalRooms += 1;
+      if (task.isSameDayTurnover) unassignedEntry.sameDayTurnoverCount += 1;
+      unassignedEntry.cleaningRewardJpy += reward;
+      if (task.roomCode && !unassignedEntry.roomCodes.includes(task.roomCode)) {
+        unassignedEntry.roomCodes.push(task.roomCode);
+      }
+    } else {
+      summary.assignedTasks += 1;
+      const shareBase = Math.floor(reward / assigned.length);
+      const remainder = reward - shareBase * assigned.length;
 
-    const staffName = (task.assignedStaffName || '').trim() || '未割当';
-    if (!staffMap.has(staffName)) {
-      staffMap.set(staffName, {
-        staffName,
-        staffId: staffName === '未割当' ? 'UNASSIGNED' : null,
-        active: staffName !== '未割当',
-        color: staffName === '未割当' ? '#94a3b8' : '#334155',
-        totalTasks: 0,
-        completedCount: 0,
-        verifiedCount: 0,
-        scheduledCount: 0,
-        inProgressCount: 0,
-        issueCount: 0,
-        sameDayTurnoverCount: 0,
-        confirmedRewardJpy: 0,
-        projectedTotalRewardJpy: 0,
-        roomCodes: [],
+      assigned.forEach((name, idx) => {
+        const entry = ensureStaffEntry(name);
+        const share = shareBase + (idx < remainder ? 1 : 0);
+        entry.totalRooms += 1;
+        if (assigned.length === 1) entry.soloRooms += 1;
+        else entry.sharedRooms += 1;
+        if (task.isSameDayTurnover) entry.sameDayTurnoverCount += 1;
+        if (task.cleaningDate) entry.workDatesSet.add(task.cleaningDate);
+        entry.cleaningRewardJpy += share;
+        if (task.roomCode && !entry.roomCodes.includes(task.roomCode)) {
+          entry.roomCodes.push(task.roomCode);
+        }
       });
-    }
-    const staffEntry = staffMap.get(staffName);
-    staffEntry.totalTasks += 1;
-    if (task.status === 'completed') staffEntry.completedCount += 1;
-    else if (task.status === 'verified') staffEntry.verifiedCount += 1;
-    else if (task.status === 'in_progress') staffEntry.inProgressCount += 1;
-    else if (task.status === 'issue') staffEntry.issueCount += 1;
-    else staffEntry.scheduledCount += 1;
-    if (task.isSameDayTurnover) staffEntry.sameDayTurnoverCount += 1;
-    staffEntry.projectedTotalRewardJpy += reward;
-    if (confirmed) staffEntry.confirmedRewardJpy += reward;
-    if (task.roomCode && !staffEntry.roomCodes.includes(task.roomCode)) {
-      staffEntry.roomCodes.push(task.roomCode);
     }
 
     if (!roomMap.has(task.roomId)) {
@@ -451,46 +474,55 @@ export function aggregateMonthlyReport({
         bedrooms: task.roomInfo?.bedrooms || 2,
         defaultRewardJpy: reward,
         totalTasks: 0,
-        completedOrVerifiedCount: 0,
-        scheduledOrInProgressCount: 0,
-        issueCount: 0,
         sameDayTurnoverCount: 0,
-        confirmedRewardJpy: 0,
-        projectedTotalRewardJpy: 0,
+        totalRewardJpy: 0,
       });
     }
     const roomEntry = roomMap.get(task.roomId);
     roomEntry.totalTasks += 1;
-    if (confirmed) roomEntry.completedOrVerifiedCount += 1;
-    else if (task.status === 'issue') roomEntry.issueCount += 1;
-    else roomEntry.scheduledOrInProgressCount += 1;
     if (task.isSameDayTurnover) roomEntry.sameDayTurnoverCount += 1;
-    roomEntry.projectedTotalRewardJpy += reward;
-    if (confirmed) roomEntry.confirmedRewardJpy += reward;
+    roomEntry.totalRewardJpy += reward;
   }
 
+  let totalTransport = 0;
   const byStaff = Array.from(staffMap.values())
-    .map((item) => ({
-      ...item,
-      confirmedCount: item.completedCount + item.verifiedCount,
-      avgRewardJpy:
-        item.totalTasks > 0 ? Math.round(item.projectedTotalRewardJpy / item.totalTasks) : 0,
-    }))
+    .map((item) => {
+      const workDates = Array.from(item.workDatesSet).sort();
+      const workDays = item.staffName === '未割当' ? 0 : workDates.length;
+      const transportAllowanceJpy = workDays * transportRate;
+      const totalPayoutJpy = item.cleaningRewardJpy + transportAllowanceJpy;
+      totalTransport += transportAllowanceJpy;
+      return {
+        staffName: item.staffName,
+        staffId: item.staffId,
+        role: item.role,
+        active: item.active,
+        color: item.color,
+        totalRooms: item.totalRooms,
+        soloRooms: item.soloRooms,
+        sharedRooms: item.sharedRooms,
+        sameDayTurnoverCount: item.sameDayTurnoverCount,
+        workDays,
+        workDates,
+        cleaningRewardJpy: item.cleaningRewardJpy,
+        transportAllowanceJpy,
+        totalPayoutJpy,
+        roomCodes: item.roomCodes,
+      };
+    })
     .sort((a, b) => {
       if (a.staffName === '未割当') return 1;
       if (b.staffName === '未割当') return -1;
-      if (b.confirmedRewardJpy !== a.confirmedRewardJpy) {
-        return b.confirmedRewardJpy - a.confirmedRewardJpy;
-      }
-      return b.projectedTotalRewardJpy - a.projectedTotalRewardJpy;
+      return b.totalPayoutJpy - a.totalPayoutJpy;
     });
 
-  const byRoom = Array.from(roomMap.values());
+  summary.transportAllowanceTotalJpy = totalTransport;
+  summary.grandTotalPayoutJpy = summary.cleaningRewardTotalJpy + totalTransport;
 
   return {
     summary,
     byStaff,
-    byRoom,
+    byRoom: Array.from(roomMap.values()),
     tasks: filteredTasks,
   };
 }
@@ -507,67 +539,28 @@ export function generateMonthlyCsv({ report, groupBy = 'staff' }) {
   let headers = [];
   let rows = [];
 
-  if (groupBy === 'staff_matrix' && Array.isArray(report.staffMonthlyMatrix)) {
-    headers = [
-      '対象月',
-      'スタッフ名',
-      '役割',
-      '総出勤日数',
-      'Morning(8:00)回数',
-      'Noon(11:00)回数',
-      'Night(20:00お泊り)回数',
-      '休み(Off)回数',
-      '清掃担当件数',
-      'ダブルチェック件数',
-      '平均品質スコア(点)',
-      '平均評価(★)',
-      '95点達成率(%)',
-      'GAS未確認回数',
-      '要手直し回数',
-    ];
-    rows = report.staffMonthlyMatrix.map((m) => [
-      report.summary.month,
-      m.staffName,
-      m.role || '',
-      m.totalWorkDays,
-      m.morningCount,
-      m.noonCount,
-      m.nightCount,
-      m.offCount,
-      m.cleaningCount,
-      m.doubleCheckCount,
-      m.avgQualityScore ?? '',
-      m.avgQualityStars ?? '',
-      m.pass95Rate ?? '',
-      m.missingGasCount,
-      m.reworkCount,
-    ]);
-  } else if (groupBy === 'room') {
+  if (groupBy === 'room') {
     headers = [
       '対象月',
       '部屋コード',
       '建物名',
       '部屋番号',
-      '総清掃件数',
-      '完了・確認済件数',
-      '予定・清掃中件数',
-      '問題あり件数',
-      '同日ターンオーバー件数',
-      '確定報酬合計(円)',
-      '見込報酬合計(円)',
+      '間取り',
+      '基準単価(円)',
+      '清掃件数',
+      '同日TO件数',
+      '清掃報酬合計(円)',
     ];
     rows = report.byRoom.map((r) => [
       report.summary.month,
       r.roomCode,
       r.buildingName,
       r.roomNumber,
+      `${r.bedrooms}LDK`,
+      r.defaultRewardJpy,
       r.totalTasks,
-      r.completedOrVerifiedCount,
-      r.scheduledOrInProgressCount,
-      r.issueCount,
       r.sameDayTurnoverCount,
-      r.confirmedRewardJpy,
-      r.projectedTotalRewardJpy,
+      r.totalRewardJpy,
     ]);
   } else if (groupBy === 'detail') {
     headers = [
@@ -576,54 +569,58 @@ export function generateMonthlyCsv({ report, groupBy = 'staff' }) {
       '期限時刻',
       '同日ターンオーバー',
       '部屋コード',
-      '建物名',
+      '間取り',
       '担当スタッフ',
-      'ステータス',
-      '報酬額(円)',
-      '予約ID',
-      '完了日時',
-      '問題・メモ',
+      '担当人数',
+      '1室単価(円)',
+      '1人あたり配分(円)',
+      'メモ',
     ];
-    rows = report.tasks.map((t) => [
-      t.id,
-      t.cleaningDate,
-      t.deadlineTime,
-      t.isSameDayTurnover ? 'はい(15:00厳守)' : 'いいえ',
-      t.roomCode,
-      t.roomInfo?.buildingName || '',
-      t.assignedStaffName || '未割当',
-      STATUS_LABELS[t.status] || t.status,
-      t.rewardAmountJpy,
-      t.reservationId || '',
-      t.completedAt || '',
-      t.issueReport || '',
-    ]);
+    rows = report.tasks.map((t) => {
+      const assigned = extractTaskStaffList(t);
+      const count = assigned.length;
+      const reward = Number(t.rewardAmountJpy) || 0;
+      const perStaff = count > 0 ? Math.round(reward / count) : reward;
+      return [
+        t.id,
+        t.cleaningDate,
+        t.deadlineTime,
+        t.isSameDayTurnover ? 'はい(15:00厳守)' : 'いいえ',
+        t.roomCode,
+        t.roomInfo?.bedrooms ? `${t.roomInfo.bedrooms}LDK` : '',
+        count > 0 ? assigned.join('・') : '未割当',
+        count,
+        reward,
+        perStaff,
+        t.issueReport || '',
+      ];
+    });
   } else {
     headers = [
       '対象月',
       'スタッフ名',
-      '担当総件数',
-      '完了・確認済件数',
-      '予定件数',
-      '清掃中件数',
-      '問題あり件数',
-      '同日ターンオーバー件数',
-      '確定報酬合計(円)',
-      '見込報酬合計(円)',
-      '担当部屋',
+      '出動日数',
+      '清掃室数',
+      '単独清掃',
+      '複数名清掃',
+      '同日TO',
+      '出来高報酬(円)',
+      '交通費(¥1,000/日)',
+      '合計支給額(円)',
+      '出動日一覧',
     ];
     rows = report.byStaff.map((s) => [
       report.summary.month,
       s.staffName,
-      s.totalTasks,
-      s.confirmedCount,
-      s.scheduledCount,
-      s.inProgressCount,
-      s.issueCount,
+      s.workDays,
+      s.totalRooms,
+      s.soloRooms,
+      s.sharedRooms,
       s.sameDayTurnoverCount,
-      s.confirmedRewardJpy,
-      s.projectedTotalRewardJpy,
-      s.roomCodes.join(' / '),
+      s.cleaningRewardJpy,
+      s.transportAllowanceJpy,
+      s.totalPayoutJpy,
+      (s.workDates || []).join(' '),
     ]);
   }
 
