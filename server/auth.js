@@ -131,11 +131,12 @@ export function authMiddleware(req, res, next) {
     return res.status(403).json({ error: '総合管理者（Koji / Miri）のみ操作可能です。' });
   }
 
-  // Cleaners cannot access monthly reward reports or edit room key codes / unassigned alert settings
+  // Cleaners can toggle monthly PIN-changed status on site, but cannot edit/delete master key codes or view rewards
+  const isPinChangedToggle = /^\/api\/room-key-codes\/[^/]+\/pin-changed$/.test(req.path);
   if (
     user.role === 'cleaner' &&
     (req.path.startsWith('/api/reports/') ||
-      (req.path.startsWith('/api/room-key-codes') && req.method !== 'GET') ||
+      (req.path.startsWith('/api/room-key-codes') && req.method !== 'GET' && !isPinChangedToggle) ||
       (req.path.startsWith('/api/unassigned-alerts') && req.method !== 'GET'))
   ) {
     return res.status(403).json({ error: '管理者権限が必要です。' });

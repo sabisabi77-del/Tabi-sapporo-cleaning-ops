@@ -160,8 +160,14 @@ export interface RoomKeyCodeItem {
   alPass: string;
   entranceCall: string;
   monthlyPin: string;
+  prevMonthlyPin?: string;
   sesamiPin: string;
   switchBotPin: string;
+  prevSesamiPin?: string;
+  prevSwitchBotPin?: string;
+  isPinChanged: boolean;
+  pinChangedAt?: string | null;
+  pinChangedBy?: string;
   monthlyPinByMonth: Record<string, string>;
   postDialCode: string;
   keyBoxCode: string;
@@ -277,10 +283,11 @@ export interface PhotoReportPhoto {
 }
 
 export interface PhotoAiCheckResult {
-  mode: 'gemini_vision' | 'assisted_fallback' | 'assisted_manual' | 'manual';
+  mode: 'gemini_vision' | 'assisted_fallback' | 'full_score_baseline' | 'assisted_manual' | 'manual';
   model: string | null;
   itemScores: Record<string, number>;
   itemNotes: Record<string, string>;
+  missingAngles?: string[];
   layoutDiffs: string[];
   totalScore50: number;
   summary: string;
@@ -288,6 +295,21 @@ export interface PhotoAiCheckResult {
   inspectorName: string;
   referencePhotosUsed?: number;
   submittedPhotosAnalyzed?: number;
+}
+
+export interface PhotoRuleProposalResponse {
+  ok: boolean;
+  generatedAt: string;
+  stats: {
+    totalSessions: number;
+    totalPhotos: number;
+    avgPhotos: number;
+    roomIdentifyRate: number | null;
+    avgScore50: number | null;
+  };
+  topMissing: Array<{ label: string; count: number }>;
+  topIssues: Array<{ label: string; count: number }>;
+  shareText: string;
 }
 
 export interface PhotoReportSession {

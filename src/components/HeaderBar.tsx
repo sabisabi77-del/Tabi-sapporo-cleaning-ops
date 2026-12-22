@@ -151,7 +151,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           </div>
         </div>
 
-        <nav className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1 lg:order-2 lg:w-auto">
+        <nav className="order-3 grid w-full grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1.5 sm:flex sm:items-center sm:overflow-x-auto lg:order-2 lg:w-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = mode === item.id;
@@ -160,13 +160,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeMode(item.id)}
-                className={`flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-black transition lg:flex-initial ${
+                className={`flex shrink-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-xs font-black transition sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
                   active
-                    ? 'bg-white text-indigo-700 shadow-sm'
-                    : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
+                    ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-200'
+                    : 'text-slate-700 hover:bg-white/60 hover:text-slate-900'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">{item.label}</span>
                 <span className="sm:hidden">{item.shortLabel}</span>
                 {item.badge !== undefined && item.badge > 0 && (

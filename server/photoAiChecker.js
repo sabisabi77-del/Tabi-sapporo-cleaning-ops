@@ -42,7 +42,7 @@ async function loadImageAsInlinePart(urlPath) {
   if (!urlPath || !urlPath.startsWith('/uploads/')) return null;
   const rel = urlPath.replace(/^\/uploads\//, '');
   const fullPath = path.join(UPLOADS_DIR, rel);
-  if (fullPath.toLowerCase().endsWith('.svg')) return null; // Gemini Vision expects raster images
+  if (fullPath.toLowerCase().endsWith('.svg')) return null;
   try {
     const buf = await fs.readFile(fullPath);
     if (buf.length > 6 * 1024 * 1024) return null;
@@ -58,10 +58,11 @@ async function loadImageAsInlinePart(urlPath) {
 }
 
 /**
- * Runs 5-item visual AI photo check (10 pts x 5 = 50 pts max) referencing the room's
- * remembered standard layout (furniture, equipment, amenities, reference photos).
- * Uses Gemini Vision API if GEMINI_API_KEY is configured; otherwise returns structured
- * editable template guidance so verification works immediately without blocking.
+ * Full-score-by-default AI Photo Checker (5 visual criteria x 10 pts = 50 pts max):
+ * - Baseline is 10/10 per item (50/50 total) whenever cleaning looks properly done.
+ * - Deduct points ONLY when a clear visual issue (dirt, trash, hair, mess, missing item, layout error) is visible.
+ * - Unphotographed areas are NOT penalized (kept at 10) but recorded in `missingAngles` to help establish
+ *   the team's future photo-reporting rules after a few days of observation.
  */
 export async function runAiPhotoCheck({
   session,
@@ -84,7 +85,6 @@ export async function runAiPhotoCheck({
     if (part) refParts.push(part);
   }
 
-  // If Gemini API key is present and we have at least 1 real raster photo, invoke Gemini Vision
   if (apiKey && photoParts.length > 0) {
     const model = process.env.GEMINI_VISION_MODEL || 'gemini-2.5-flash';
     const layoutText = roomStandard
@@ -105,8 +105,18 @@ export async function runAiPhotoCheck({
       .join('\n');
 
     const promptText = `あなたは札幌の民泊施設（tabitabiLife 23室）の清掃品質検品AIです。
-提出された清掃後写真から「写真で視認できる5項目のみ」を厳正かつ公平に採点してください（各0〜10点、合計50点満点）。
-写真に写っていない項目は推測で減点しすぎず「写り込み不足」と明記しつつ中立点（7点前後）としてください。
+以下の「基本満点・減点方式」のルールを厳守して、写真から視認できる5項目（各10点・計50点満点）を採点してください。
+
+【札幌チーム 公式お掃除マニュアルの重要ポイント（AI採点基準）】
+- ベッド：シーツ（1枚目包み込み・2枚目角垂らし）・シワ伸ばし・枕セット・人数分のバスタオル＆手拭い配置
+- 水回り：お風呂（洗い場・浴槽・鏡・排水口髪の毛なし）・トイレ（三角折り・2L=3コ/1L=2コ・手拭き三つ折り）・洗面所（ボウル・排水口・水分拭き取り・ゴミ箱袋交換）
+- キッチン・リビング：食器/カトラリー/グラス/鍋類/家電（冷蔵庫・電子レンジ・洗濯機・炊飯器等）清潔・ゴミ袋セット・テーブルにガイダンス/コメント用紙/パンフレット配置
+- 完了時撮影対象：ベッドルーム（バスタオル含む）、キッチン全体（棚内含む）、洗面所全体、お風呂場＆浴槽内側、トイレ全体、リビング全体（植物・空気清浄機含む）、鍵を元の場所に戻した写真
+
+【採点の絶対ルール（基本満点方式）】
+1. 清潔に仕上がっていれば迷わず「10点（満点）」を付けてください。
+2. 減点してよいのは「写真上で明らかな不備（ゴミ・汚れ・水垢・強いシワ・忘れ物・用具放置・基準配置との明確なズレや欠品）」がハッキリ確認できた場合のみです（軽微 -1〜2点、明確な不備 -3〜5点）。
+3. 写真に写っていないエリア（例：水回りの写真が送られていない等）は「減点せず10点（満点）」とし、代わりに missingAngles 配列へ「水回り（洗面・浴室・トイレ）」のように記録してください（後日、スタッフへ伝える撮影ルール作りの参考データにします）。
 
 【この部屋の記憶済み基準配置】
 ${layoutText}
@@ -114,26 +124,27 @@ ${layoutText}
 【採点対象の5項目（各10点・計50点満点）】
 ${criteriaPrompt}
 
-${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「基準配置お手本写真」、続く${photoParts.length}枚が「今回の清掃後写真」です。家具・備品・設備のズレや欠品を比較してください。` : `※添付された${photoParts.length}枚が「今回の清掃後写真」です。`}
+${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「基準配置お手本写真」、続く${photoParts.length}枚が「今回の清掃後写真」です。` : `※添付された${photoParts.length}枚が「今回の清掃後写真」です。`}
 
 必ず以下のJSON形式のみで返答してください：
 {
   "itemScores": {
-    "bed_linen": 9,
-    "bath_water": 9,
+    "bed_linen": 10,
+    "bath_water": 10,
     "floor_trash": 10,
-    "furniture_layout": 8,
-    "finish_lighting": 9
+    "furniture_layout": 10,
+    "finish_lighting": 10
   },
   "itemNotes": {
-    "bed_linen": "シーツの張り良好",
-    "bath_water": "鏡・洗面とも清潔",
-    "floor_trash": "ゴミや放置物なし",
-    "furniture_layout": "基準配置と概ね一致",
-    "finish_lighting": "全体の見栄え良好"
+    "bed_linen": "綺麗に仕上がっています（満点）",
+    "bath_water": "清潔感良好（満点）",
+    "floor_trash": "ゴミ・放置物なし（満点）",
+    "furniture_layout": "基準配置通り（満点）",
+    "finish_lighting": "全体の仕上がり良好（満点）"
   },
-  "layoutDiffs": ["基準配置との差異があれば簡潔に箇条書き（なければ空配列）"],
-  "summary": "全体所見（1〜2文、日本語）"
+  "missingAngles": [],
+  "layoutDiffs": [],
+  "summary": "問題なく綺麗に仕上がっています（50/50点）。"
 }`;
 
     try {
@@ -152,7 +163,7 @@ ${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「�
             },
           ],
           generationConfig: {
-            temperature: 0.2,
+            temperature: 0.1,
             responseMimeType: 'application/json',
           },
         }),
@@ -167,7 +178,10 @@ ${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「�
         const itemScores = {};
         let totalScore50 = 0;
         for (const c of criteriaList) {
-          const v = Math.max(0, Math.min(c.maxPoints, Math.round(Number(parsed.itemScores?.[c.id]) || 0)));
+          const v = Math.max(
+            0,
+            Math.min(c.maxPoints, Math.round(Number(parsed.itemScores?.[c.id] ?? c.maxPoints)))
+          );
           itemScores[c.id] = v;
           totalScore50 += v;
         }
@@ -177,11 +191,12 @@ ${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「�
           model,
           itemScores,
           itemNotes: parsed.itemNotes || {},
+          missingAngles: Array.isArray(parsed.missingAngles) ? parsed.missingAngles : [],
           layoutDiffs: Array.isArray(parsed.layoutDiffs) ? parsed.layoutDiffs : [],
           totalScore50: Math.min(50, totalScore50),
-          summary: String(parsed.summary || 'AI写真チェック完了'),
+          summary: String(parsed.summary || '綺麗に仕上がっています（AI採点済）。'),
           checkedAt: toJstIsoString(),
-          inspectorName: `AI (${model})`,
+          inspectorName: `AI自動採点 (${model})`,
           referencePhotosUsed: refParts.length,
           submittedPhotosAnalyzed: photoParts.length,
         };
@@ -191,9 +206,9 @@ ${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「�
     }
   }
 
-  // Fallback / Draft mode (when GEMINI_API_KEY is not set or only SVG test photos exist)
+  // Full-score baseline when photos are submitted (no unfair deduction)
   const photoCount = (session?.photos || []).length;
-  const basePerItem = photoCount >= 4 ? 9 : photoCount >= 2 ? 8 : photoCount >= 1 ? 7 : 0;
+  const basePerItem = photoCount > 0 ? 10 : 0;
   const itemScores = {};
   const itemNotes = {};
   let totalScore50 = 0;
@@ -201,24 +216,123 @@ ${refParts.length > 0 ? `※最初の${refParts.length}枚はこの部屋の「�
     itemScores[c.id] = basePerItem;
     itemNotes[c.id] =
       photoCount > 0
-        ? `写真${photoCount}枚を受領（目視確認のうえ必要に応じてスコア調整してください）`
+        ? '写真受領済（基本満点 10/10点・不備があれば減点調整可）'
         : '写真未添付';
     totalScore50 += basePerItem;
   }
 
+  const missingAngles = [];
+  if (photoCount > 0 && photoCount < 4) {
+    missingAngles.push(`撮影枚数が少なめ（${photoCount}枚：4〜5カット目安）`);
+  }
+
   return {
-    mode: apiKey ? 'assisted_fallback' : 'assisted_manual',
+    mode: apiKey ? 'assisted_fallback' : 'full_score_baseline',
     model: null,
     itemScores,
     itemNotes,
+    missingAngles,
     layoutDiffs: [],
     totalScore50: Math.min(50, totalScore50),
-    summary: apiKey
-      ? `写真${photoCount}枚を確認しました（テスト画像または解析対象外のため仮スコアをセット済。手動調整可）。`
-      : `GEMINI_API_KEY未設定のため補助仮採点（${totalScore50}/50点）をセットしました。5項目を目視調整して保存できます。`,
+    summary:
+      photoCount > 0
+        ? `写真${photoCount}枚を受領。基本満点（${totalScore50}/50点）で自動採点しました。`
+        : '写真が添付されていません。',
     checkedAt: toJstIsoString(),
-    inspectorName: '管理者確認（AI補助）',
+    inspectorName: 'AI自動採点（基本満点方式）',
     referencePhotosUsed: refParts.length,
     submittedPhotosAnalyzed: photoCount,
+  };
+}
+
+/**
+ * Analyzes accumulated photo reports over several days and generates a ready-to-share
+ * Japanese photo reporting rule proposal for the cleaning staff team.
+ */
+export function buildPhotoRuleProposal(sessions = []) {
+  const list = Array.isArray(sessions) ? sessions : [];
+  const totalSessions = list.length;
+  const totalPhotos = list.reduce((sum, s) => sum + (s.photos?.length || 0), 0);
+  const avgPhotos = totalSessions > 0 ? Math.round((totalPhotos / totalSessions) * 10) / 10 : 0;
+  const withRoomCode = list.filter((s) => Boolean(s.roomId)).length;
+  const roomIdentifyRate =
+    totalSessions > 0 ? Math.round((withRoomCode / totalSessions) * 100) : null;
+
+  const missingMap = new Map();
+  const issueMap = new Map();
+  const scoreList = [];
+
+  for (const s of list) {
+    if (s.aiCheck) {
+      if (typeof s.aiCheck.totalScore50 === 'number') scoreList.push(s.aiCheck.totalScore50);
+      for (const a of s.aiCheck.missingAngles || []) {
+        missingMap.set(a, (missingMap.get(a) || 0) + 1);
+      }
+      for (const d of s.aiCheck.layoutDiffs || []) {
+        issueMap.set(d, (issueMap.get(d) || 0) + 1);
+      }
+    }
+  }
+
+  const avgScore50 =
+    scoreList.length > 0
+      ? Math.round((scoreList.reduce((a, b) => a + b, 0) / scoreList.length) * 10) / 10
+      : null;
+
+  const topMissing = Array.from(missingMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([label, count]) => ({ label, count }));
+
+  const topIssues = Array.from(issueMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([label, count]) => ({ label, count }));
+
+  const shareTextLines = [
+    '【札幌チーム 清掃写真報告のシンプルルール（公式マニュアル準拠・案）】',
+    'いつも丁寧な清掃ありがとうございます！',
+    '確認をスムーズにするため、LINE報告は以下の流れでお願いします：',
+    '',
+    '① 入室直後（清掃前写真）',
+    '  「部屋番号（例：A703）」＋ 清掃前の状態写真',
+    '   ・リビング（植物も写る様に）／洗面所／トイレ／お風呂',
+    '   ・キッチン（ゴミ箱のゴミ・冷蔵庫中身あれば）／ベッドルーム／鍵／破損箇所',
+    '   ※ これだけで今どこの部屋を清掃中かスマホへ自動表示されます',
+    '',
+    '② 完了時（仕上がり写真＋鍵戻し）',
+    '  「部屋番号（例：A703）完了」＋ 仕上がり写真',
+    '   1. ベッドルーム（セットしたバスタオルも写す）',
+    '   2. キッチン全体（扉の中の食器・カトラリー・グラス・鍋・冷蔵庫・洗濯機・炊飯器等）',
+    '   3. 洗面所全体／お風呂場・浴槽（内側も）／トイレ全体',
+    '   4. リビング全体（空気清浄機があれば写す）',
+    '   5. 鍵を元の場所に戻した写真（※忘れ物・気づいたことがあれば最後に報告）',
+    '',
+  ];
+
+  if (topMissing.length > 0) {
+    shareTextLines.push('※ 最近の報告で写り込みが少なかった箇所（撮ってもらえると助かります）：');
+    for (const m of topMissing) {
+      shareTextLines.push(`  ・${m.label}（${m.count}件）`);
+    }
+    shareTextLines.push('');
+  }
+
+  if (roomIdentifyRate !== null && roomIdentifyRate < 85) {
+    shareTextLines.push('※ 写真と一緒に「部屋番号（例：A703 / 2201）」を一言入れていただけると助かります！');
+  }
+
+  return {
+    generatedAt: toJstIsoString(),
+    stats: {
+      totalSessions,
+      totalPhotos,
+      avgPhotos,
+      roomIdentifyRate,
+      avgScore50,
+    },
+    topMissing,
+    topIssues,
+    shareText: shareTextLines.join('\n'),
   };
 }

@@ -303,6 +303,7 @@ export function App() {
           <RoomKeyCodesView
             defaultMonth={defaultMonth}
             canEdit={!isCleaner}
+            actorName={authUser?.displayName || 'スタッフ'}
             onToast={showToast}
           />
         ) : mode === 'manual' ? (

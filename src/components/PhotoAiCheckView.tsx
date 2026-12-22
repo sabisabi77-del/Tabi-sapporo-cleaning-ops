@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
+  ClipboardCopy,
+  FileText,
   Home,
   Image as ImageIcon,
   MessageSquare,
@@ -14,9 +16,11 @@ import {
 import {
   deletePhotoReport,
   fetchPhotoReports,
+  fetchPhotoRuleProposal,
   fetchQualityStandards,
   patchPhotoReport,
   reparsePhotoReports,
+  runAutoCheckAllPhotos,
   runPhotoAiCheck,
   saveRoomSetupStandard,
   simulateLinePhotoReport,
@@ -24,6 +28,7 @@ import {
 } from '../api';
 import type {
   PhotoReportSession,
+  PhotoRuleProposalResponse,
   QualityStandardsResponse,
   Room,
   StaffMember,
@@ -53,9 +58,10 @@ export const PhotoAiCheckView: React.FC<PhotoAiCheckViewProps> = ({
   onRefreshAll,
   onToast,
 }) => {
-  const [subTab, setSubTab] = useState<'check' | 'layout'>('check');
+  const [subTab, setSubTab] = useState<'check' | 'layout' | 'rule_proposal'>('check');
   const [sessions, setSessions] = useState<PhotoReportSession[]>([]);
   const [standards, setStandards] = useState<QualityStandardsResponse | null>(null);
+  const [ruleProposal, setRuleProposal] = useState<PhotoRuleProposalResponse | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [zoomUrl, setZoomUrl] = useState<string | null>(null);
 
@@ -81,12 +87,14 @@ export const PhotoAiCheckView: React.FC<PhotoAiCheckViewProps> = ({
   const [savingLayout, setSavingLayout] = useState(false);
 
   const loadData = useCallback(async () => {
-    const [photoRes, stdRes] = await Promise.all([
+    const [photoRes, stdRes, ruleRes] = await Promise.all([
       fetchPhotoReports(),
       fetchQualityStandards(),
+      fetchPhotoRuleProposal().catch(() => null),
     ]);
     setSessions(photoRes.sessions || []);
     setStandards(stdRes);
+    if (ruleRes) setRuleProposal(ruleRes);
     if ((photoRes.sessions || []).length > 0 && !selectedSessionId) {
       setSelectedSessionId(photoRes.sessions[0].id);
     }
@@ -121,7 +129,7 @@ export const PhotoAiCheckView: React.FC<PhotoAiCheckViewProps> = ({
       scores[c.id] =
         typeof selectedSession.aiCheck?.itemScores?.[c.id] === 'number'
           ? selectedSession.aiCheck.itemScores[c.id]
-          : 8;
+          : 10;
       notes[c.id] = selectedSession.aiCheck?.itemNotes?.[c.id] || '';
     }
     setItemScores(scores);
@@ -313,7 +321,17 @@ export const PhotoAiCheckView: React.FC<PhotoAiCheckViewProps> = ({
             }`}
           >
             <Home className="h-4 w-4" />
-            23室 基準配置記憶（家具・備品・設備）
+            23室 基準配置記憶
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('rule_proposal')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+              subTab === 'rule_proposal' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            <FileText className="h-4 w-4" />
+            写真報告ルール案（自動分析）
           </button>
         </div>
 
@@ -337,10 +355,24 @@ export const PhotoAiCheckView: React.FC<PhotoAiCheckViewProps> = ({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-950">
             <div>
-              <span className="font-black">LINEサイレント受信対応：</span>
-              写真から視認できる5項目のみ（各10点・計50点）を部屋の基準配置と照合して評価します。LINEへの返信・通知は一切行いません。
+              <span className="font-black">AI自動採点（基本満点50点方式・サイレント）：</span>
+              LINEから写真が届くと自動でAI採点します。清掃ができていれば基本満点（各10点・計50点）、明確な不備がある場合のみ減点します。
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {uncheckedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await runAutoCheckAllPhotos();
+                    await Promise.all([loadData(), onRefreshAll()]);
+                    onToast('success', `未採点 ${res.checkedCount}件をAI自動採点しました（基本満点方式）`);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white shadow-sm hover:bg-emerald-700"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  未採点を一括AI採点 ({uncheckedCount})
+                </button>
+              )}
               <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 font-bold text-indigo-700 shadow-sm ring-1 ring-indigo-200 hover:bg-indigo-50">
                 <Upload className="h-3.5 w-3.5" />
                 写真アップロード
@@ -870,6 +902,77 @@ export const PhotoAiCheckView: React.FC<PhotoAiCheckViewProps> = ({
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: PHOTO REPORTING RULE PROPOSAL (Auto-generated from few days of reports) */}
+      {subTab === 'rule_proposal' && ruleProposal && (
+        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 className="text-base font-black text-slate-900">
+                スタッフ共有用「写真報告ルール案」（実績自動分析）
+              </h3>
+              <p className="text-xs text-slate-500">
+                数日分のLINE写真報告から「平均枚数・部屋番号記載率・写り込みが少ない箇所」を自動集計し、みんなへそのまま伝えられるルール文面を作成します。
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(ruleProposal.shareText);
+                  onToast('success', '共有用ルール文面をコピーしました');
+                } catch {
+                  // ignore
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white hover:bg-indigo-700"
+            >
+              <ClipboardCopy className="h-4 w-4" />
+              共有用文面をコピー
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl bg-slate-50 p-3">
+              <div className="text-[11px] font-bold text-slate-500">集計対象セッション</div>
+              <div className="mt-0.5 text-xl font-black text-slate-900">
+                {ruleProposal.stats.totalSessions}件
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3">
+              <div className="text-[11px] font-bold text-slate-500">1部屋あたり平均枚数</div>
+              <div className="mt-0.5 text-xl font-black text-indigo-700">
+                {ruleProposal.stats.avgPhotos}枚
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3">
+              <div className="text-[11px] font-bold text-slate-500">部屋番号自動特定率</div>
+              <div className="mt-0.5 text-xl font-black text-emerald-700">
+                {ruleProposal.stats.roomIdentifyRate !== null
+                  ? `${ruleProposal.stats.roomIdentifyRate}%`
+                  : '—'}
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3">
+              <div className="text-[11px] font-bold text-slate-500">平均AIスコア</div>
+              <div className="mt-0.5 text-xl font-black text-sky-700">
+                {ruleProposal.stats.avgScore50 !== null
+                  ? `${ruleProposal.stats.avgScore50}/50点`
+                  : '—'}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4">
+            <div className="mb-2 text-xs font-black text-indigo-900">
+              そのままみんなへ送れる「写真報告ルール案」：
+            </div>
+            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-800">
+              {ruleProposal.shareText}
+            </pre>
           </div>
         </div>
       )}

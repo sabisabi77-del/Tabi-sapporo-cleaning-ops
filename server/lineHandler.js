@@ -5,6 +5,7 @@ import {
   loadCleaningTasks,
   loadLineConfig,
   loadPhotoInbox,
+  loadQualityStandards,
   loadRooms,
   loadStaffConfig,
   saveCleaningTasks,
@@ -13,6 +14,7 @@ import {
   saveUploadedFile,
   toJstIsoString,
 } from './dataStore.js';
+import { buildDefaultRoomStandard, runAiPhotoCheck } from './photoAiChecker.js';
 
 export function verifyLineSignature(rawBodyBuffer, signatureHeader, channelSecret) {
   if (!channelSecret) return true;
@@ -648,7 +650,33 @@ export async function processLineEvents(events) {
   }
 
   if (lineConfigDirty) await saveLineConfig(lineConfig);
-  if (inboxDirty) await savePhotoInbox({ sessions });
+
+  // Auto-run AI photo check (full-score baseline, strictly silent — never sends LINE messages)
+  if (inboxDirty) {
+    try {
+      const standards = await loadQualityStandards();
+      const updatedSessionIds = new Set(processedResults.map((r) => r.sessionId).filter(Boolean));
+      for (const s of sessions) {
+        if (!updatedSessionIds.has(s.id)) continue;
+        if (!s.photos || s.photos.length === 0) continue;
+        const room = s.roomId ? rooms.find((r) => r.id === s.roomId) : null;
+        const roomStandard = room
+          ? standards.roomSetupStandards?.[room.id] || buildDefaultRoomStandard(room)
+          : null;
+        // Auto-score when newly received or when finished ('completed')
+        if (!s.aiCheck || s.livePhase === 'completed') {
+          s.aiCheck = await runAiPhotoCheck({
+            session: s,
+            roomStandard,
+            criteria: standards.photoCheckCriteria,
+          });
+        }
+      }
+    } catch (aiErr) {
+      console.warn('[LINE Auto AI Check] Warning:', aiErr.message);
+    }
+    await savePhotoInbox({ sessions });
+  }
   if (tasksDirty) {
     await saveCleaningTasks({ facilityId: 'tabitabi-sapporo', tasks: allTasks });
   }

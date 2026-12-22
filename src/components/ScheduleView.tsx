@@ -731,10 +731,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             )}
                           </div>
 
-                          {/* 1-tap multi-staff assignment + edit */}
-                          <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500">
-                              <UserCheck className="h-3.5 w-3.5 text-slate-400" />
+                          {/* 1-tap multi-staff assignment + edit (Large touch targets for smartphone) */}
+                          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
+                              <UserCheck className="h-4 w-4 text-slate-400" />
                               担当:
                             </span>
                             {staffList.map((s) => {
@@ -753,10 +753,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                         nextList.length > 0 ? nextList.join(', ') : '未割当',
                                     });
                                   }}
-                                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                                  className={`rounded-full px-3.5 py-2 text-sm font-black transition active:scale-95 sm:px-3 sm:py-1.5 sm:text-xs ${
                                     selected
                                       ? 'bg-indigo-600 text-white shadow-sm'
-                                      : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50'
+                                      : 'border border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'
                                   }`}
                                 >
                                   {selected ? `✓ ${s.name}` : s.name}
@@ -764,14 +764,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                               );
                             })}
                             {assigned.length === 0 && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
                                 未割当
                               </span>
                             )}
                             <button
                               type="button"
                               onClick={() => onSelectTask(task)}
-                              className="ml-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
                               編集
                             </button>

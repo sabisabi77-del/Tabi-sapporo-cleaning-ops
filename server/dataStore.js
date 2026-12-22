@@ -439,6 +439,23 @@ export async function runStartupSapporoMigration() {
       }
     }
 
+    // Upgrade manual checklist sections to official Sapporo manual (2026-12-sapporo-official-v1)
+    const bundledStaffPath = path.join(BUNDLED_LOCAL_DATA_DIR, 'staff_config.json');
+    if (fsSync.existsSync(bundledStaffPath)) {
+      const bundledStaff = await readJsonFile(bundledStaffPath, null);
+      const targetManualVer = bundledStaff?.manualVersion || '2026-12-sapporo-official-v1';
+      if (
+        bundledStaff &&
+        Array.isArray(bundledStaff.manualChecklistSections) &&
+        cfg.manualVersion !== targetManualVer
+      ) {
+        cfg.manualChecklistSections = bundledStaff.manualChecklistSections;
+        cfg.manualVersion = targetManualVer;
+        cfgDirty = true;
+        console.log(`[Migration] Synced official Sapporo cleaning manual (${targetManualVer}).`);
+      }
+    }
+
     const roomById = new Map(rooms.map((r) => [r.id, r]));
     const roomByCode = new Map(rooms.map((r) => [r.roomCode, r]));
     const legacyPrices = new Set([4500, 5500, 6500]);

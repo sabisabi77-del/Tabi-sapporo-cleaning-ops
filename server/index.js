@@ -57,7 +57,11 @@ import {
   parseSapporoSpreadsheetCsv,
   parseSapporoSpreadsheetXlsx,
 } from './sheetImporter.js';
-import { buildDefaultRoomStandard, runAiPhotoCheck } from './photoAiChecker.js';
+import {
+  buildDefaultRoomStandard,
+  buildPhotoRuleProposal,
+  runAiPhotoCheck,
+} from './photoAiChecker.js';
 import { computeUnassignedAlerts, runOkamotoAlertIfDue } from './unassignedAlertEngine.js';
 import {
   PLATFORM_CONFIG,
@@ -983,6 +987,53 @@ app.post('/api/photo-reports/upload', async (req, res) => {
   }
 });
 
+app.get('/api/photo-reports/rule-proposal', async (_req, res) => {
+  try {
+    const inbox = await loadPhotoInbox();
+    const proposal = buildPhotoRuleProposal(inbox.sessions || []);
+    res.json({ ok: true, ...proposal });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/photo-reports/auto-check-all', async (_req, res) => {
+  try {
+    const [inbox, standards, rooms] = await Promise.all([
+      loadPhotoInbox(),
+      loadQualityStandards(),
+      loadRooms(),
+    ]);
+    const sessions = Array.isArray(inbox.sessions) ? [...inbox.sessions] : [];
+    let checkedCount = 0;
+
+    for (let i = 0; i < sessions.length; i++) {
+      const s = sessions[i];
+      if (s.aiCheck || !s.photos || s.photos.length === 0) continue;
+      const room = s.roomId ? rooms.find((r) => r.id === s.roomId) : null;
+      const roomStandard = room
+        ? standards.roomSetupStandards?.[room.id] || buildDefaultRoomStandard(room)
+        : null;
+      sessions[i] = {
+        ...s,
+        aiCheck: await runAiPhotoCheck({
+          session: s,
+          roomStandard,
+          criteria: standards.photoCheckCriteria,
+        }),
+      };
+      checkedCount += 1;
+    }
+
+    if (checkedCount > 0) {
+      await savePhotoInbox({ sessions });
+    }
+    res.json({ ok: true, checkedCount, totalSessions: sessions.length });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/photo-reports/:id/ai-check', async (req, res) => {
   try {
     const id = req.params.id;
@@ -1599,26 +1650,52 @@ app.get('/api/reports/monthly/csv', async (req, res) => {
 });
 
 // ============================================================================
-// Room Key Codes (Monthly Keypad PIN + AL Pass + Post Dial + Physical Key Box)
+// Room Key Codes (Monthly Keypad PIN + Change Check + AL Pass + Post + Key Box)
 // ============================================================================
+function getPrevMonthYyyyMm(yyyyMm) {
+  const [y, m] = String(yyyyMm || '').split('-').map(Number);
+  if (!y || !m) return yyyyMm;
+  const dt = new Date(Date.UTC(y, m - 2, 1));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
 app.get('/api/room-key-codes', async (req, res) => {
   try {
     const month = String(req.query.month || getJstTodayDate().slice(0, 7));
     const mm = month.slice(5, 7);
+    const prevMonth = getPrevMonthYyyyMm(month);
+    const prevMm = prevMonth.slice(5, 7);
+
     const [rooms, keyData] = await Promise.all([loadRooms(), loadRoomKeyCodes()]);
     const storedMap = keyData.rooms || {};
     const masterMap = keyData.monthlyMasterPins || {};
     const monthRule = masterMap[mm] || { sesami: '', switchBotPrefix: '' };
+    const prevMonthRule = masterMap[prevMm] || { sesami: '', switchBotPrefix: '' };
 
     const items = rooms.map((r) => {
       const entry = storedMap[r.id] || {};
       const monthlyPinByMonth = entry.monthlyPinByMonth || {};
+      const pinChangedByMonth = entry.pinChangedByMonth || {};
+      const pinChangedInfo = pinChangedByMonth[month] || null;
+      // Default: 2026-12 is already active/changed unless explicitly set false; new months (e.g. 2027-01+) start unchecked (false)
+      const isPinChanged =
+        pinChangedInfo !== null
+          ? Boolean(typeof pinChangedInfo === 'object' ? pinChangedInfo.changed : pinChangedInfo)
+          : month <= '2026-12';
+
       const roomNumDigits = String(r.roomNumber || '').replace(/\D/g, '');
       const switchBotPin =
         monthRule.switchBotPrefix && roomNumDigits
           ? `${monthRule.switchBotPrefix}${roomNumDigits}`
           : '';
       const sesamiPin = monthRule.sesami || '';
+
+      const prevSwitchBotPin =
+        prevMonthRule.switchBotPrefix && roomNumDigits
+          ? `${prevMonthRule.switchBotPrefix}${roomNumDigits}`
+          : '';
+      const prevSesamiPin = prevMonthRule.sesami || '';
+
       return {
         roomId: r.id,
         roomCode: r.roomCode,
@@ -1630,8 +1707,14 @@ app.get('/api/room-key-codes', async (req, res) => {
         alPass: entry.alPass || '',
         entranceCall: entry.entranceCall || '',
         monthlyPin: monthlyPinByMonth[month] || '',
+        prevMonthlyPin: monthlyPinByMonth[prevMonth] || '',
         sesamiPin,
         switchBotPin,
+        prevSesamiPin,
+        prevSwitchBotPin,
+        isPinChanged,
+        pinChangedAt: typeof pinChangedInfo === 'object' ? pinChangedInfo?.changedAt || null : null,
+        pinChangedBy: typeof pinChangedInfo === 'object' ? pinChangedInfo?.changedBy || '' : '',
         monthlyPinByMonth,
         postDialCode: entry.postDialCode || '',
         keyBoxCode: entry.keyBoxCode || '',
@@ -1640,14 +1723,59 @@ app.get('/api/room-key-codes', async (req, res) => {
       };
     });
 
+    const changedCount = items.filter((i) => i.isPinChanged).length;
+
     res.json({
       facilityId: SAPPORO_FACILITY_ID,
       month,
+      prevMonth,
       monthRule,
+      prevMonthRule,
       monthlyMasterPins: masterMap,
+      changedCount,
+      unchangedCount: items.length - changedCount,
       updatedAt: keyData.updatedAt,
       items,
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/room-key-codes/:roomId/pin-changed', async (req, res) => {
+  try {
+    const roomId = req.params.roomId;
+    const month = String(req.body?.month || getJstTodayDate().slice(0, 7));
+    const changed = Boolean(req.body?.changed);
+    const changedBy = String(
+      req.body?.changedBy || req.authUser?.displayName || 'スタッフ'
+    ).trim();
+
+    const keyData = await loadRoomKeyCodes();
+    const prev = keyData.rooms?.[roomId] || { roomId, monthlyPinByMonth: {}, pinChangedByMonth: {} };
+    const nextPinChanged = { ...(prev.pinChangedByMonth || {}) };
+    nextPinChanged[month] = {
+      changed,
+      changedAt: changed ? toJstIsoString() : null,
+      changedBy: changed ? changedBy : '',
+    };
+
+    const nextRooms = {
+      ...(keyData.rooms || {}),
+      [roomId]: {
+        ...prev,
+        roomId,
+        pinChangedByMonth: nextPinChanged,
+        updatedAt: toJstIsoString(),
+      },
+    };
+
+    await saveRoomKeyCodes({
+      version: keyData.version,
+      monthlyMasterPins: keyData.monthlyMasterPins,
+      rooms: nextRooms,
+    });
+    res.json({ ok: true, roomId, month, changed, changedBy });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

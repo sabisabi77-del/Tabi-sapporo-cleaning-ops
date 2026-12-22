@@ -10,6 +10,7 @@ import type {
   MonthlyReportResponse,
   PhotoAiCheckResult,
   PhotoReportSession,
+  PhotoRuleProposalResponse,
   QualityStandardsResponse,
   ReviewPlatform,
   Room,
@@ -306,6 +307,18 @@ export async function runPhotoAiCheck(
   });
 }
 
+export async function runAutoCheckAllPhotos(): Promise<{
+  ok: boolean;
+  checkedCount: number;
+  totalSessions: number;
+}> {
+  return requestJson('/api/photo-reports/auto-check-all', { method: 'POST' });
+}
+
+export async function fetchPhotoRuleProposal(): Promise<PhotoRuleProposalResponse> {
+  return requestJson('/api/photo-reports/rule-proposal');
+}
+
 export async function patchPhotoReport(
   sessionId: string,
   payload: {
@@ -447,16 +460,30 @@ export async function simulateLinePhotoReport(payload: {
   });
 }
 
-// Room Key Codes (Monthly Keypad PIN + AL Pass + Post + Physical Key Box)
+// Room Key Codes (Monthly Keypad PIN + Change Check + AL Pass + Post + Physical Key Box)
 export async function fetchRoomKeyCodes(month: string): Promise<{
   facilityId: string;
   month: string;
+  prevMonth?: string;
   monthRule: MonthlyMasterPinRule;
+  prevMonthRule?: MonthlyMasterPinRule;
   monthlyMasterPins: Record<string, MonthlyMasterPinRule>;
+  changedCount: number;
+  unchangedCount: number;
   updatedAt: string;
   items: RoomKeyCodeItem[];
 }> {
   return requestJson(`/api/room-key-codes?month=${encodeURIComponent(month)}`);
+}
+
+export async function toggleRoomPinChanged(
+  roomId: string,
+  payload: { month: string; changed: boolean; changedBy?: string }
+): Promise<{ ok: boolean; roomId: string; month: string; changed: boolean }> {
+  return requestJson(`/api/room-key-codes/${encodeURIComponent(roomId)}/pin-changed`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function bulkSaveRoomKeyCodes(payload: {

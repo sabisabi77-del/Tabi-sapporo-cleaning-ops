@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Building2,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   ClipboardCopy,
@@ -10,13 +11,15 @@ import {
   Mail,
   Save,
   Search,
+  Square,
 } from 'lucide-react';
-import { bulkSaveRoomKeyCodes, fetchRoomKeyCodes } from '../api';
+import { bulkSaveRoomKeyCodes, fetchRoomKeyCodes, toggleRoomPinChanged } from '../api';
 import type { MonthlyMasterPinRule, RoomKeyCodeItem } from '../types';
 
 interface RoomKeyCodesViewProps {
   defaultMonth: string;
   canEdit: boolean;
+  actorName?: string;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
 
@@ -30,10 +33,13 @@ function shiftMonth(yyyyMm: string, delta: number): string {
 export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
   defaultMonth,
   canEdit,
+  actorName = 'スタッフ',
   onToast,
 }) => {
   const [month, setMonth] = useState(defaultMonth);
   const [items, setItems] = useState<RoomKeyCodeItem[]>([]);
+  const [changedCount, setChangedCount] = useState(0);
+  const [unchangedCount, setUnchangedCount] = useState(0);
   const [monthRule, setMonthRule] = useState<MonthlyMasterPinRule>({
     sesami: '',
     switchBotPrefix: '',
@@ -57,12 +63,16 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
   >({});
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [buildingFilter, setBuildingFilter] = useState('ALL');
+  const [onlyUnchanged, setOnlyUnchanged] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetchRoomKeyCodes(month);
     setItems(res.items || []);
+    setChangedCount(res.changedCount ?? 0);
+    setUnchangedCount(res.unchangedCount ?? 0);
     const rule = res.monthRule || { sesami: '', switchBotPrefix: '' };
     setMonthRule(rule);
     setDraftRule(rule);
@@ -95,13 +105,37 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
     const q = search.trim().toLowerCase();
     return items.filter((it) => {
       if (buildingFilter !== 'ALL' && it.buildingName !== buildingFilter) return false;
+      if (onlyUnchanged && it.isPinChanged) return false;
       if (q) {
         const hay = `${it.roomCode} ${it.buildingName} ${it.roomNumber} ${it.alPass} ${it.keyLocationNote}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [items, buildingFilter, search]);
+  }, [items, buildingFilter, onlyUnchanged, search]);
+
+  const handleToggleChanged = async (it: RoomKeyCodeItem) => {
+    setTogglingId(it.roomId);
+    try {
+      const nextVal = !it.isPinChanged;
+      await toggleRoomPinChanged(it.roomId, {
+        month,
+        changed: nextVal,
+        changedBy: actorName,
+      });
+      await load();
+      onToast(
+        'success',
+        nextVal
+          ? `${it.roomCode} を「${Number(month.slice(5, 7))}月番号へ変更済」にしました`
+          : `${it.roomCode} を「未変更（先月番号）」に戻しました`
+      );
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : '更新に失敗しました');
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const handleSaveAll = async () => {
     setSaving(true);
@@ -137,36 +171,34 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
     }
   };
 
+  const monthNum = Number(month.slice(5, 7)) || 12;
   const monthJp = useMemo(() => {
     const [y, m] = month.split('-');
     return y && m ? `${y}年${Number(m)}月` : month;
   }, [month]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 pb-16">
+    <div className="mx-auto max-w-5xl space-y-4 pb-20">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-slate-900 to-sky-900 p-5 text-white shadow-md sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl bg-gradient-to-r from-slate-900 to-sky-900 p-4 text-white shadow-md sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-sm font-bold text-sky-300">
               <KeyRound className="h-5 w-5" />
-              全23室 テンキー・オートロック・ポスト・キーケース一覧
+              全23室 テンキー・オートロック・ポスト・キーケース
             </div>
             <h2 className="mt-1 text-2xl font-black sm:text-3xl">{monthJp} の鍵番号一覧</h2>
-            <p className="mt-1 text-sm text-slate-200">
-              月を切り替えると Sesami / スイッチボット番号も自動で切り替わります（タップでコピー可）。
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-2xl bg-white/10 p-1.5">
+            <div className="flex items-center gap-1 rounded-2xl bg-white/10 p-1">
               <button
                 type="button"
                 onClick={() => setMonth((m) => shiftMonth(m, -1))}
-                className="rounded-xl p-2 text-white hover:bg-white/20"
+                className="rounded-xl p-2 text-white active:bg-white/20"
                 title="前月"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-6 w-6" />
               </button>
               <input
                 type="month"
@@ -177,10 +209,10 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMonth((m) => shiftMonth(m, 1))}
-                className="rounded-xl p-2 text-white hover:bg-white/20"
+                className="rounded-xl p-2 text-white active:bg-white/20"
                 title="翌月"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-6 w-6" />
               </button>
             </div>
 
@@ -194,45 +226,44 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                     className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-base font-black text-white shadow hover:bg-emerald-600 disabled:opacity-60"
                   >
                     <Save className="h-5 w-5" />
-                    {saving ? '保存中...' : '全室まとめて保存'}
+                    {saving ? '保存中...' : '保存'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditing(false)}
-                    className="rounded-2xl bg-white/15 px-4 py-3 text-sm font-bold text-white hover:bg-white/25"
+                    className="rounded-2xl bg-white/15 px-4 py-3 text-sm font-bold text-white"
                   >
-                    キャンセル
+                    取消
                   </button>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-3 text-base font-black text-slate-950 shadow hover:bg-amber-300"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-4 py-3 text-base font-black text-slate-950 shadow active:bg-amber-300"
                 >
                   <Edit3 className="h-5 w-5" />
-                  番号を入力・変更する
+                  番号を編集
                 </button>
               ))}
           </div>
         </div>
 
-        {/* Monthly Master Keypad Summary (Sesami & SwitchBot) */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20">
-            <div className="text-sm font-bold text-sky-200">🔑 {monthJp} Sesami（セサミ）共通番号</div>
+        {/* Monthly Master Keypad Summary */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-white/10 p-3.5 ring-1 ring-white/20">
+            <div className="text-sm font-bold text-sky-200">🔑 {monthNum}月 Sesami（セサミ）</div>
             {editing ? (
               <input
                 type="text"
                 value={draftRule.sesami}
                 onChange={(e) => setDraftRule((prev) => ({ ...prev, sesami: e.target.value }))}
-                placeholder="例：186"
-                className="mt-2 w-full rounded-xl bg-white px-4 py-2 font-mono text-2xl font-black text-slate-900"
+                className="mt-1.5 w-full rounded-xl bg-white px-4 py-2 font-mono text-2xl font-black text-slate-900"
               />
             ) : (
               <button
                 type="button"
-                onClick={() => copyCode(`${monthJp} Sesami`, monthRule.sesami)}
+                onClick={() => copyCode(`${monthNum}月 Sesami`, monthRule.sesami)}
                 className="mt-1 flex w-full items-center justify-between text-left"
               >
                 <span className="font-mono text-4xl font-black tracking-widest text-amber-300">
@@ -243,19 +274,18 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
             )}
           </div>
 
-          <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20">
+          <div className="rounded-2xl bg-white/10 p-3.5 ring-1 ring-white/20">
             <div className="text-sm font-bold text-sky-200">
-              🔑 {monthJp} スイッチボット（頭番号 ＋ 部屋番号）
+              🔑 {monthNum}月 スイッチボット（頭番号 ＋ 部屋番号）
             </div>
             {editing ? (
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-1.5 flex items-center gap-2">
                 <input
                   type="text"
                   value={draftRule.switchBotPrefix}
                   onChange={(e) =>
                     setDraftRule((prev) => ({ ...prev, switchBotPrefix: e.target.value }))
                   }
-                  placeholder="例：39"
                   className="w-28 rounded-xl bg-white px-4 py-2 font-mono text-2xl font-black text-slate-900"
                 />
                 <span className="text-lg font-black text-white">＋ 部屋番号</span>
@@ -270,35 +300,89 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
             )}
           </div>
         </div>
-      </div>
 
-      {/* Search & Building Filter */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="部屋番号で検索（例：703、2201、PA1001）"
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 py-3 pl-11 pr-4 text-base font-bold focus:border-indigo-500 focus:bg-white focus:outline-none"
-          />
+        {/* Monthly PIN Change Progress Bar */}
+        <div className="mt-4 rounded-2xl bg-white/10 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-black">
+            <span>
+              {monthNum}月テンキー変更進捗：{changedCount} / {items.length}室 変更済
+            </span>
+            <span
+              className={`rounded-full px-3 py-0.5 text-sm font-black ${
+                unchangedCount > 0 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-400 text-slate-950'
+              }`}
+            >
+              {unchangedCount > 0 ? `未変更 ${unchangedCount}室` : '全室変更済 ✅'}
+            </span>
+          </div>
+          <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-white/20">
+            <div
+              className="h-full rounded-full bg-emerald-400 transition-all"
+              style={{
+                width: `${items.length > 0 ? Math.round((changedCount / items.length) * 100) : 0}%`,
+              }}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-slate-200">
+            ※ 月をまたぐ滞在ゲストがいる部屋はチェックアウト後に番号変更し、下の「変更済チェック」を1タップしてください。
+          </p>
         </div>
-        <select
-          value={buildingFilter}
-          onChange={(e) => setBuildingFilter(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base font-bold text-slate-800"
-        >
-          <option value="ALL">すべての建物（23室）</option>
-          {buildings.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
-          ))}
-        </select>
       </div>
 
-      {/* Large Readable 23-Room Key Cards */}
+      {/* Filter & Search Bar (Smartphone Friendly) */}
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setOnlyUnchanged(false)}
+            className={`rounded-2xl py-3 text-base font-black transition ${
+              !onlyUnchanged
+                ? 'bg-slate-900 text-white shadow'
+                : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            全室（{items.length}室）
+          </button>
+          <button
+            type="button"
+            onClick={() => setOnlyUnchanged(true)}
+            className={`rounded-2xl py-3 text-base font-black transition ${
+              onlyUnchanged
+                ? 'bg-amber-500 text-white shadow'
+                : 'bg-amber-50 text-amber-900 ring-1 ring-amber-300'
+            }`}
+          >
+            未変更だけ（{unchangedCount}室）
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[180px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="部屋番号で検索（例：703）"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-3 pl-11 pr-4 text-base font-bold"
+            />
+          </div>
+          <select
+            value={buildingFilter}
+            onChange={(e) => setBuildingFilter(e.target.value)}
+            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base font-bold text-slate-800"
+          >
+            <option value="ALL">全建物</option>
+            {buildings.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* 23-Room Key Cards */}
       <div className="grid gap-4 md:grid-cols-2">
         {filtered.map((it) => {
           const d = drafts[it.roomId] || {
@@ -310,21 +394,33 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
             keyLocationNote: it.keyLocationNote,
           };
 
+          const pinChanged = it.isPinChanged;
+
           return (
             <div
               key={it.roomId}
-              className="rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm"
+              className={`rounded-3xl border-2 bg-white p-4 shadow-sm sm:p-5 ${
+                pinChanged ? 'border-slate-200' : 'border-amber-400 bg-amber-50/20'
+              }`}
             >
-              <div className="flex items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
                   <span className="rounded-xl bg-slate-900 px-3 py-1 text-2xl font-black tracking-tight text-white">
                     {it.roomCode}
                   </span>
                   <span className="text-base font-bold text-slate-700">
-                    {it.buildingName} {it.roomNumber}号室
+                    {it.buildingName} {it.roomNumber}
                   </span>
                 </div>
-                <span className="text-sm font-bold text-slate-500">{it.floor}階</span>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-black ${
+                    pinChanged
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-200 text-amber-950'
+                  }`}
+                >
+                  {pinChanged ? '✅ 変更済' : '⚠️ 未変更'}
+                </span>
               </div>
 
               {editing ? (
@@ -332,7 +428,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="mb-1 block text-xs font-black text-sky-800">
-                        🏢 AL Pass（オートロック）
+                        🏢 AL Pass
                       </label>
                       <input
                         type="text"
@@ -348,7 +444,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-bold text-slate-600">
-                        入口呼出（例：呼5963）
+                        入口呼出
                       </label>
                       <input
                         type="text"
@@ -365,7 +461,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-black text-indigo-800">
-                      🔑 {monthJp} 個別テンキー番号（空欄なら上のSesami/SwitchBotを自動表示）
+                      🔑 {monthNum}月 個別テンキー（空欄なら自動計算を使用）
                     </label>
                     <input
                       type="text"
@@ -376,14 +472,14 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                           [it.roomId]: { ...d, monthlyPin: e.target.value },
                         }))
                       }
-                      placeholder={`自動: SwitchBot ${it.switchBotPin || '-'} / Sesami ${it.sesamiPin || '-'}`}
+                      placeholder={`自動: SB ${it.switchBotPin || '-'} / Sesami ${it.sesamiPin || '-'}`}
                       className="w-full rounded-xl border-2 border-indigo-200 bg-indigo-50/40 px-3 py-2 font-mono text-lg font-black"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="mb-1 block text-xs font-bold text-slate-700">
-                        📮 ポスト番号（Post Pass）
+                        📮 ポスト番号
                       </label>
                       <input
                         type="text"
@@ -399,7 +495,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-bold text-slate-700">
-                        🗝️ 実物キーケース（Key Pass）
+                        🗝️ 実物キーケース
                       </label>
                       <input
                         type="text"
@@ -416,7 +512,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-600">
-                      Key Box 場所メモ
+                      Key Box 場所
                     </label>
                     <input
                       type="text"
@@ -432,18 +528,67 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="mt-4 space-y-3">
-                  {/* Monthly Keypad PINs (SwitchBot & Sesami or custom override) */}
-                  <div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-3.5">
-                    <div className="flex items-center gap-1.5 text-xs font-black text-indigo-800">
-                      <Lock className="h-4 w-4" />
-                      {monthJp} 入室テンキー番号
+                <div className="mt-3.5 space-y-3">
+                  {/* Monthly PIN Change 1-Tap Check Button */}
+                  <button
+                    type="button"
+                    disabled={togglingId === it.roomId}
+                    onClick={() => handleToggleChanged(it)}
+                    className={`flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-base font-black shadow-sm transition active:scale-[0.99] ${
+                      pinChanged
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-amber-500 text-white hover:bg-amber-600'
+                    }`}
+                  >
+                    {pinChanged ? (
+                      <>
+                        <CheckSquare className="h-5 w-5" />
+                        {monthNum}月番号に変更済（タップで未変更に戻す）
+                      </>
+                    ) : (
+                      <>
+                        <Square className="h-5 w-5" />
+                        未変更 → {monthNum}月番号に変えたらタップ
+                      </>
+                    )}
+                  </button>
+
+                  {it.pinChangedAt && pinChanged && (
+                    <div className="text-center text-xs font-bold text-emerald-700">
+                      変更記録：{it.pinChangedAt.replace('T', ' ').slice(5, 16)}
+                      {it.pinChangedBy ? `（${it.pinChangedBy}）` : ''}
                     </div>
+                  )}
+
+                  {/* Keypad PIN Block */}
+                  <div
+                    className={`rounded-2xl border-2 p-3.5 ${
+                      pinChanged
+                        ? 'border-indigo-200 bg-indigo-50'
+                        : 'border-amber-300 bg-amber-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-black text-indigo-900">
+                      <Lock className="h-4 w-4" />
+                      {pinChanged
+                        ? `${monthNum}月 テンキー番号（現在有効）`
+                        : `⚠️ まだ先月番号のまま（チェックアウト後に変更）`}
+                    </div>
+
+                    {!pinChanged && (
+                      <div className="mt-2 rounded-xl bg-white p-2.5 text-sm font-black text-amber-950 ring-1 ring-amber-300">
+                        今開く番号（先月）：SB{' '}
+                        <span className="font-mono text-xl">{it.prevSwitchBotPin || '—'}</span> /
+                        Sesami{' '}
+                        <span className="font-mono text-xl">{it.prevSesamiPin || '—'}</span>
+                      </div>
+                    )}
+
                     {it.monthlyPin ? (
                       <button
                         type="button"
                         onClick={() => copyCode(`${it.roomCode} テンキー`, it.monthlyPin)}
-                        className="mt-1 flex w-full items-center justify-between text-left"
+                        className="mt-1.5 flex w-full items-center justify-between text-left"
                       >
                         <span className="font-mono text-3xl font-black tracking-wider text-indigo-950">
                           {it.monthlyPin}
@@ -451,13 +596,15 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                         <ClipboardCopy className="h-5 w-5 text-indigo-500" />
                       </button>
                     ) : (
-                      <div className="mt-1.5 grid grid-cols-2 gap-2">
+                      <div className="mt-2 grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => copyCode(`${it.roomCode} スイッチボット`, it.switchBotPin)}
-                          className="rounded-xl bg-white px-3 py-2 text-left shadow-sm hover:bg-indigo-100/60"
+                          className="rounded-xl bg-white px-3 py-2 text-left shadow-sm active:bg-indigo-100"
                         >
-                          <div className="text-[11px] font-bold text-slate-500">スイッチボット</div>
+                          <div className="text-[11px] font-bold text-slate-500">
+                            {monthNum}月 スイッチボット
+                          </div>
                           <div className="font-mono text-2xl font-black text-indigo-950">
                             {it.switchBotPin || '—'}
                           </div>
@@ -465,9 +612,11 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                         <button
                           type="button"
                           onClick={() => copyCode(`${it.roomCode} Sesami`, it.sesamiPin)}
-                          className="rounded-xl bg-white px-3 py-2 text-left shadow-sm hover:bg-indigo-100/60"
+                          className="rounded-xl bg-white px-3 py-2 text-left shadow-sm active:bg-indigo-100"
                         >
-                          <div className="text-[11px] font-bold text-slate-500">Sesami（セサミ）</div>
+                          <div className="text-[11px] font-bold text-slate-500">
+                            {monthNum}月 Sesami
+                          </div>
                           <div className="font-mono text-2xl font-black text-indigo-950">
                             {it.sesamiPin || '—'}
                           </div>
@@ -476,16 +625,16 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                     )}
                   </div>
 
-                  {/* AL Pass (Auto-Lock) */}
+                  {/* AL Pass */}
                   {(it.alPass || it.entranceCall) && (
                     <button
                       type="button"
                       onClick={() => copyCode(`${it.roomCode} オートロック`, it.alPass)}
-                      className="flex w-full items-center justify-between rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-left hover:bg-sky-100"
+                      className="flex w-full items-center justify-between rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-left active:bg-sky-100"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <Building2 className="h-5 w-5 text-sky-700" />
-                        <span className="text-sm font-black text-sky-900">オートロック:</span>
+                        <span className="text-sm font-black text-sky-900">AL:</span>
                         <span className="font-mono text-2xl font-black text-sky-950">
                           {it.alPass}
                         </span>
@@ -499,18 +648,18 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                     </button>
                   )}
 
-                  {/* Post Pass & Physical Key Box */}
+                  {/* Post & Physical Key Box */}
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <button
                       type="button"
                       onClick={() => copyCode(`${it.roomCode} ポスト番号`, it.postDialCode)}
-                      className="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-left hover:bg-slate-100"
+                      className="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left active:bg-slate-100"
                     >
                       <div className="flex items-center gap-1 text-xs font-bold text-slate-600">
                         <Mail className="h-4 w-4 text-sky-600" />
-                        ポスト番号（Post Pass）
+                        ポスト番号
                       </div>
-                      <div className="mt-1 text-lg font-black text-slate-900">
+                      <div className="mt-0.5 text-lg font-black text-slate-900">
                         {it.postDialCode || '未登録'}
                       </div>
                     </button>
@@ -518,7 +667,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => copyCode(`${it.roomCode} 実物キーケース`, it.keyBoxCode)}
-                      className="rounded-2xl border border-amber-200 bg-amber-50/70 px-3.5 py-3 text-left hover:bg-amber-100/70"
+                      className="rounded-2xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-left active:bg-amber-100"
                     >
                       <div className="flex items-center justify-between text-xs font-bold text-amber-900">
                         <span className="flex items-center gap-1">
@@ -531,7 +680,7 @@ export const RoomKeyCodesView: React.FC<RoomKeyCodesViewProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="mt-1 font-mono text-2xl font-black text-amber-950">
+                      <div className="mt-0.5 font-mono text-2xl font-black text-amber-950">
                         {it.keyBoxCode || '未登録'}
                       </div>
                     </button>
