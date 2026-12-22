@@ -131,8 +131,13 @@ export function authMiddleware(req, res, next) {
     return res.status(403).json({ error: '総合管理者（Koji / Miri）のみ操作可能です。' });
   }
 
-  // Cleaners cannot access monthly reward reports
-  if (user.role === 'cleaner' && req.path.startsWith('/api/reports/')) {
+  // Cleaners cannot access monthly reward reports or edit room key codes / unassigned alert settings
+  if (
+    user.role === 'cleaner' &&
+    (req.path.startsWith('/api/reports/') ||
+      (req.path.startsWith('/api/room-key-codes') && req.method !== 'GET') ||
+      (req.path.startsWith('/api/unassigned-alerts') && req.method !== 'GET'))
+  ) {
     return res.status(403).json({ error: '管理者権限が必要です。' });
   }
 

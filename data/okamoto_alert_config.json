@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "sendTimeJst": "09:00",
+  "recipientStaffName": "岡本幸子",
+  "recipientLineUserId": "",
+  "leadDays": [7, 3, 1, 0],
+  "lastSentDates": {}
+}

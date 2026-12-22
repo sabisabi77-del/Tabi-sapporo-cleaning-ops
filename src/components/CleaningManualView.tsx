@@ -42,22 +42,22 @@ export const CleaningManualView: React.FC<CleaningManualViewProps> = ({ sections
         </p>
       </div>
 
-      {/* Standard Cleaning Checkpoints (Read-only) */}
+      {/* Standard Cleaning Checkpoints (Read-only, Large Text) */}
       <div className="space-y-4">
-        <h3 className="text-base font-black text-slate-900">標準清掃チェック項目（全室共通）</h3>
+        <h3 className="text-xl font-black text-slate-900">標準清掃チェック項目（全室共通）</h3>
         <div className="grid gap-4 md:grid-cols-2">
           {sections.map((sec) => (
             <section
               key={sec.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm"
             >
-              <h4 className="border-b border-slate-100 pb-2 text-sm font-black text-indigo-800">
+              <h4 className="border-b border-slate-100 pb-2.5 text-lg font-black text-indigo-800">
                 {sec.title}
               </h4>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3.5 space-y-2.5">
                 {sec.items.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs leading-relaxed text-slate-700">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <li key={idx} className="flex items-start gap-2.5 text-base font-medium leading-relaxed text-slate-800">
+                    <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-600" />
                     <span>{item}</span>
                   </li>
                 ))}

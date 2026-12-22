@@ -94,6 +94,136 @@ export async function downloadLineImage(messageId, reportDate, accessToken) {
   }
 }
 
+/**
+ * Sends a 1-on-1 personal LINE DM ONLY to a specific userId (e.g. Okamoto-san for unassigned shift alerts).
+ * NEVER sends to any staff LINE group (groupId starts with 'C' or 'R' are explicitly blocked).
+ */
+export async function pushDirectLineMessageToUser(userId, text) {
+  const target = String(userId || '').trim();
+  if (!target || !target.startsWith('U')) {
+    return {
+      ok: false,
+      error: '個人LINE User ID（Uから始まるID）が未設定です。グループ宛には送信できません。',
+    };
+  }
+  const { channelAccessToken } = await getEffectiveLineCredentials();
+  if (!channelAccessToken) {
+    return { ok: false, error: 'LINE Channel Access Token が未設定です。' };
+  }
+  try {
+    const res = await fetch('https://api.line.me/v2/bot/message/push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${channelAccessToken.trim()}`,
+      },
+      body: JSON.stringify({
+        to: target,
+        messages: [{ type: 'text', text: String(text || '').slice(0, 4900) }],
+      }),
+    });
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => '');
+      return { ok: false, error: `LINE送信失敗 (HTTP ${res.status}): ${bodyText.slice(0, 120)}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: `LINE送信通信エラー: ${err.message}` };
+  }
+}
+
+export function detectCleaningPhaseFromText(text) {
+  const s = normalizeJpText(text).toLowerCase();
+  if (!s) return null;
+  if (
+    /(完了|終了|終わり|おわり|仕上が|仕上|清掃後|アフター|after|done|finish|complete|済|おわりました|終わりました|きれいになり|綺麗に)/.test(
+      s
+    )
+  ) {
+    return 'end';
+  }
+  if (/(清掃前|開始|スタート|入室|入り|はじめ|ビフォー|before|start|これから|入りました)/.test(s)) {
+    return 'start';
+  }
+  return null;
+}
+
+/**
+ * Derives real-time cleaning state ('not_started' | 'in_progress' | 'completed')
+ * from LINE before-cleaning photos and after-cleaning finish reports.
+ */
+export function deriveSessionLiveProgress(session) {
+  if (!session) {
+    return {
+      state: 'not_started',
+      startedAt: null,
+      completedAt: null,
+      photoCount: 0,
+      lastMessage: '',
+      reportedBy: '',
+    };
+  }
+
+  const photos = Array.isArray(session.photos) ? session.photos : [];
+  const messages = Array.isArray(session.messages) ? session.messages : [];
+  const startedAt = session.startedAt || photos[0]?.receivedAt || messages[0]?.receivedAt || null;
+
+  // Check explicit finish message
+  const endMsg = [...messages]
+    .reverse()
+    .find((m) => m.phase === 'end' || detectCleaningPhaseFromText(m.text) === 'end');
+
+  if (endMsg || session.livePhase === 'completed') {
+    return {
+      state: 'completed',
+      startedAt,
+      completedAt: session.completedAt || endMsg?.receivedAt || session.endedAt || startedAt,
+      photoCount: photos.length,
+      lastMessage: messages[messages.length - 1]?.text || '',
+      reportedBy: session.staffName || '',
+    };
+  }
+
+  // Photo-only wave detection: if photos arrived in two distinct waves (>= 15 minutes apart),
+  // treat wave 1 as before-cleaning (in_progress) and wave 2 as finished-cleaning (completed)
+  if (photos.length >= 2) {
+    const times = photos
+      .map((p) => new Date(p.receivedAt || 0).getTime())
+      .filter((ms) => Number.isFinite(ms) && ms > 0)
+      .sort((a, b) => a - b);
+    if (times.length >= 2 && times[times.length - 1] - times[0] >= 15 * 60 * 1000) {
+      return {
+        state: 'completed',
+        startedAt,
+        completedAt: session.endedAt || photos[photos.length - 1]?.receivedAt || startedAt,
+        photoCount: photos.length,
+        lastMessage: messages[messages.length - 1]?.text || '',
+        reportedBy: session.staffName || '',
+      };
+    }
+  }
+
+  if (photos.length > 0 || messages.length > 0) {
+    return {
+      state: 'in_progress',
+      startedAt,
+      completedAt: null,
+      photoCount: photos.length,
+      lastMessage: messages[messages.length - 1]?.text || '',
+      reportedBy: session.staffName || '',
+    };
+  }
+
+  return {
+    state: 'not_started',
+    startedAt: null,
+    completedAt: null,
+    photoCount: 0,
+    lastMessage: '',
+    reportedBy: '',
+  };
+}
+
 function normalizeJpText(text) {
   return String(text || '')
     .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
@@ -468,13 +598,26 @@ export async function processLineEvents(events) {
       });
       inboxDirty = true;
     } else if (msgType === 'text' && msgText) {
+      const phase = detectCleaningPhaseFromText(msgText);
       session.messages.push({
         id: `TXT-${msgId}`,
         text: msgText,
+        phase,
         receivedAt: localIso,
       });
+      if (phase === 'end') {
+        session.livePhase = 'completed';
+        session.completedAt = localIso;
+      } else if (phase === 'start' && !session.livePhase) {
+        session.livePhase = 'in_progress';
+      }
       inboxDirty = true;
     }
+
+    // Recompute live progress (before-cleaning photo -> in_progress, after/finish -> completed)
+    const derived = deriveSessionLiveProgress(session);
+    session.livePhase = derived.state;
+    if (derived.completedAt) session.completedAt = derived.completedAt;
 
     // Link photos to matching cleaning task if present
     if (session.roomId) {

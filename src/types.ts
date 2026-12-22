@@ -4,6 +4,7 @@ export type AppMode =
   | 'photo_check'
   | 'evaluation'
   | 'rewards'
+  | 'keys'
   | 'manual'
   | 'cleaner';
 
@@ -117,6 +118,15 @@ export interface NextCheckInInfo {
   notes: string;
 }
 
+export interface TaskLiveProgress {
+  state: 'not_started' | 'in_progress' | 'completed';
+  startedAt: string | null;
+  completedAt: string | null;
+  photoCount: number;
+  lastMessage: string;
+  reportedBy: string;
+}
+
 export interface CleaningTask {
   id: string;
   facilityId: string;
@@ -133,9 +143,70 @@ export interface CleaningTask {
   issueReport: string;
   completionPhotos?: string[];
   manualTask?: boolean;
+  liveProgress?: TaskLiveProgress;
   roomInfo?: RoomInfo | null;
   reservationInfo?: ReservationInfo | null;
   nextCheckInInfo?: NextCheckInInfo | null;
+}
+
+export interface RoomKeyCodeItem {
+  roomId: string;
+  roomCode: string;
+  buildingName: string;
+  roomNumber: string;
+  floor: number;
+  bedrooms: number;
+  address: string;
+  monthlyPin: string;
+  monthlyPinByMonth: Record<string, string>;
+  postDialCode: string;
+  keyBoxCode: string;
+  keyLocationNote: string;
+  updatedAt: string | null;
+}
+
+export interface UnassignedAlertMilestone {
+  daysBefore: number;
+  label: string;
+  urgency: 'critical' | 'high' | 'medium' | 'normal';
+  targetDate: string;
+  dateJp: string;
+  count: number;
+  tasks: Array<{
+    taskId: string;
+    roomId: string;
+    roomCode: string;
+    buildingName: string;
+    cleaningDate: string;
+    deadlineTime: string;
+    isSameDayTurnover: boolean;
+  }>;
+}
+
+export interface UnassignedAlertsResponse {
+  todayJst: string;
+  config: {
+    enabled: boolean;
+    sendTimeJst: string;
+    recipientStaffName: string;
+    recipientLineUserId: string;
+    hasRecipientLineUserId: boolean;
+    leadDays: number[];
+    lastSentDates: Record<string, string>;
+  };
+  milestoneGroups: UnassignedAlertMilestone[];
+  triggeredCount: number;
+  allWithin7Days: Array<{
+    taskId: string;
+    roomId: string;
+    roomCode: string;
+    buildingName: string;
+    cleaningDate: string;
+    dateJp: string;
+    deadlineTime: string;
+    isSameDayTurnover: boolean;
+  }>;
+  previewMessage: string;
 }
 
 export interface SyncStatus {

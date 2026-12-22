@@ -9,6 +9,7 @@ import {
   fetchPhotoReports,
   fetchRooms,
   fetchStaffConfig,
+  fetchUnassignedAlerts,
   patchCleaningTask,
   setStoredAuthToken,
   syncCleaningTasks,
@@ -21,6 +22,7 @@ import { IncentiveEvaluationView } from './components/IncentiveEvaluationView';
 import { LoginGate } from './components/LoginGate';
 import { MonthlyRewardView } from './components/MonthlyRewardView';
 import { PhotoAiCheckView } from './components/PhotoAiCheckView';
+import { RoomKeyCodesView } from './components/RoomKeyCodesView';
 import { ScheduleView } from './components/ScheduleView';
 import { CreateTaskModal, TaskDetailModal } from './components/TaskDetailModal';
 import type {
@@ -30,17 +32,22 @@ import type {
   Room,
   StaffConfig,
   SyncStatus,
+  UnassignedAlertsResponse,
 } from './types';
 
 function getInitialMode(role?: AuthUser['role']): AppMode {
-  if (role === 'cleaner') return 'cleaner';
   const m = new URLSearchParams(window.location.search).get('mode');
+  if (role === 'cleaner') {
+    if (m === 'keys' || m === 'manual' || m === 'cleaner') return m;
+    return 'cleaner';
+  }
   if (
     m === 'schedule' ||
     m === 'emergency' ||
     m === 'photo_check' ||
     m === 'evaluation' ||
     m === 'rewards' ||
+    m === 'keys' ||
     m === 'manual' ||
     m === 'cleaner'
   ) {
@@ -59,6 +66,7 @@ export function App() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [tasks, setTasks] = useState<CleaningTask[]>([]);
   const [emergencyAssignments, setEmergencyAssignments] = useState<Record<string, string>>({});
+  const [unassignedAlerts, setUnassignedAlerts] = useState<UnassignedAlertsResponse | null>(null);
   const [todayJst, setTodayJst] = useState(() => new Date().toISOString().slice(0, 10));
   const [uncheckedPhotoCount, setUncheckedPhotoCount] = useState(0);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
@@ -124,18 +132,20 @@ export function App() {
   };
 
   const loadAllData = useCallback(async () => {
-    const [roomsRes, tasksRes, staffRes, photoRes, emergencyRes] = await Promise.all([
+    const [roomsRes, tasksRes, staffRes, photoRes, emergencyRes, alertsRes] = await Promise.all([
       fetchRooms(),
       fetchCleaningTasks(),
       fetchStaffConfig(),
       fetchPhotoReports().catch(() => ({ uncheckedCount: 0, sessions: [] })),
       fetchEmergencyShifts().catch(() => ({ assignments: {} })),
+      fetchUnassignedAlerts().catch(() => null),
     ]);
     setRooms(roomsRes.rooms || []);
     setTasks(tasksRes.tasks || []);
     setTodayJst(tasksRes.todayJst || new Date().toISOString().slice(0, 10));
     setUncheckedPhotoCount(photoRes.uncheckedCount || 0);
     setEmergencyAssignments(emergencyRes.assignments || {});
+    if (alertsRes) setUnassignedAlerts(alertsRes);
     setSyncStatus(
       tasksRes.syncStatus || {
         pendingNewCount: 0,
@@ -165,8 +175,15 @@ export function App() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
+
+    // Auto-refresh every 30s so LINE real-time cleaning progress stays live on mobile & desktop
+    const timer = setInterval(() => {
+      loadAllData().catch(() => {});
+    }, 30000);
+
     return () => {
       mounted = false;
+      clearInterval(timer);
     };
   }, [authChecked, authRequired, authUser, loadAllData, showToast]);
 
@@ -194,6 +211,7 @@ export function App() {
     try {
       const res = await patchCleaningTask(taskId, patch);
       setTasks((prev) => prev.map((t) => (t.id === taskId ? res.task : t)));
+      fetchUnassignedAlerts().then(setUnassignedAlerts).catch(() => {});
       setReportRefreshKey((k) => k + 1);
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : '更新に失敗しました');
@@ -212,6 +230,7 @@ export function App() {
   const handleDeleteTask = async (taskId: string) => {
     await deleteCleaningTask(taskId);
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    fetchUnassignedAlerts().then(setUnassignedAlerts).catch(() => {});
     setReportRefreshKey((k) => k + 1);
     showToast('success', '清掃予定を削除しました');
   };
@@ -235,7 +254,7 @@ export function App() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-bold text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-base font-bold text-slate-500">
         読み込み中...
       </div>
     );
@@ -263,7 +282,7 @@ export function App() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold shadow-xl sm:text-sm">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold shadow-xl">
           {toast.type === 'success' ? (
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
           ) : (
@@ -277,9 +296,15 @@ export function App() {
 
       <main className="mx-auto max-w-7xl px-4 py-5">
         {loading ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm font-semibold text-slate-500">
+          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-base font-semibold text-slate-500">
             札幌23室の清掃データを読み込み中...
           </div>
+        ) : mode === 'keys' ? (
+          <RoomKeyCodesView
+            defaultMonth={defaultMonth}
+            canEdit={!isCleaner}
+            onToast={showToast}
+          />
         ) : mode === 'manual' ? (
           <CleaningManualView
             sections={staffConfig.manualChecklistSections || []}
@@ -291,7 +316,9 @@ export function App() {
             tasks={tasks}
             staffList={staffConfig.staff}
             emergencyAssignments={emergencyAssignments}
+            onRefresh={loadAllData}
             onOpenManual={() => setMode('manual')}
+            onOpenKeys={() => setMode('keys')}
           />
         ) : mode === 'emergency' ? (
           <EmergencyDutyCalendar
@@ -330,6 +357,7 @@ export function App() {
             tasks={tasks}
             staffList={staffConfig.staff}
             emergencyAssignments={emergencyAssignments}
+            unassignedAlerts={unassignedAlerts}
             syncStatus={syncStatus}
             isSyncing={isSyncing}
             onSync={handleSync}

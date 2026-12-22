@@ -186,6 +186,8 @@ export const DATA_PATHS = {
   sheetSyncConfig: path.join(LOCAL_DATA_DIR, 'sheet_sync_config.json'),
   emergencyShifts: path.join(LOCAL_DATA_DIR, 'emergency_duty_shifts.json'),
   guestReviews: path.join(LOCAL_DATA_DIR, 'guest_reviews.json'),
+  roomKeyCodes: path.join(LOCAL_DATA_DIR, 'room_key_codes.json'),
+  okamotoAlertConfig: path.join(LOCAL_DATA_DIR, 'okamoto_alert_config.json'),
 };
 
 const writeQueues = new Map();
@@ -683,5 +685,56 @@ export async function saveGuestReviews(data) {
     facilityId: 'tabitabi-sapporo',
     updatedAt: toJstIsoString(),
     reviews: Array.isArray(data.reviews) ? data.reviews : [],
+  });
+}
+
+export async function loadRoomKeyCodes() {
+  const stored = await readJsonFile(DATA_PATHS.roomKeyCodes, {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: toJstIsoString(),
+    rooms: {},
+  });
+  return {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: stored.updatedAt || toJstIsoString(),
+    rooms: stored.rooms && typeof stored.rooms === 'object' ? stored.rooms : {},
+  };
+}
+
+export async function saveRoomKeyCodes(data) {
+  return writeJsonSafe(DATA_PATHS.roomKeyCodes, {
+    facilityId: 'tabitabi-sapporo',
+    updatedAt: toJstIsoString(),
+    rooms: data.rooms && typeof data.rooms === 'object' ? data.rooms : {},
+  });
+}
+
+export async function loadOkamotoAlertConfig() {
+  const stored = await readJsonFile(DATA_PATHS.okamotoAlertConfig, {
+    enabled: false,
+    sendTimeJst: '09:00',
+    recipientStaffName: '岡本幸子',
+    recipientLineUserId: '',
+    leadDays: [7, 3, 1, 0],
+    lastSentDates: {},
+  });
+  return {
+    enabled: Boolean(stored.enabled),
+    sendTimeJst: stored.sendTimeJst || '09:00',
+    recipientStaffName: stored.recipientStaffName || '岡本幸子',
+    recipientLineUserId: String(stored.recipientLineUserId || '').trim(),
+    leadDays: Array.isArray(stored.leadDays) && stored.leadDays.length > 0 ? stored.leadDays : [7, 3, 1, 0],
+    lastSentDates: stored.lastSentDates && typeof stored.lastSentDates === 'object' ? stored.lastSentDates : {},
+  };
+}
+
+export async function saveOkamotoAlertConfig(cfg) {
+  return writeJsonSafe(DATA_PATHS.okamotoAlertConfig, {
+    enabled: Boolean(cfg.enabled),
+    sendTimeJst: cfg.sendTimeJst || '09:00',
+    recipientStaffName: cfg.recipientStaffName || '岡本幸子',
+    recipientLineUserId: String(cfg.recipientLineUserId || '').trim(),
+    leadDays: Array.isArray(cfg.leadDays) && cfg.leadDays.length > 0 ? cfg.leadDays : [7, 3, 1, 0],
+    lastSentDates: cfg.lastSentDates && typeof cfg.lastSentDates === 'object' ? cfg.lastSentDates : {},
   });
 }

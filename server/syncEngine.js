@@ -3,6 +3,7 @@ import {
   SAPPORO_DEFAULT_REWARDS,
   toJstIsoString,
 } from './dataStore.js';
+import { deriveSessionLiveProgress } from './lineHandler.js';
 
 export function resolveRoomRewardJpy(room, staffConfig) {
   if (!room) {
@@ -260,9 +261,31 @@ export function compareTasks(a, b) {
   return (a.roomCode || '').localeCompare(b.roomCode || '');
 }
 
-export function enrichTasks({ tasks, rooms, reservationsData, facilityId = 'tabitabi-sapporo' }) {
+export function enrichTasks({
+  tasks,
+  rooms,
+  reservationsData,
+  photoSessions = [],
+  facilityId = 'tabitabi-sapporo',
+}) {
   const roomById = new Map(rooms.map((r) => [r.id, r]));
   const roomByCode = new Map(rooms.map((r) => [r.roomCode, r]));
+
+  // Group ALL LINE photo sessions by (roomId + reportDate) and (roomCode + reportDate)
+  // so multi-person / multi-wave reports for the same room accurately reflect real-time progress!
+  const sessionsByRoomDate = new Map();
+  const pushSession = (key, s) => {
+    const list = sessionsByRoomDate.get(key) || [];
+    if (!list.includes(s)) list.push(s);
+    sessionsByRoomDate.set(key, list);
+  };
+  for (const s of photoSessions || []) {
+    if (!s.reportDate) continue;
+    if (s.roomId) pushSession(`${s.roomId}__${s.reportDate}`, s);
+    if (s.roomCode && s.roomCode !== '部屋未確定') {
+      pushSession(`CODE:${s.roomCode}__${s.reportDate}`, s);
+    }
+  }
 
   const allReservations = Array.isArray(reservationsData?.reservations)
     ? reservationsData.reservations
@@ -291,11 +314,52 @@ export function enrichTasks({ tasks, rooms, reservationsData, facilityId = 'tabi
     const reward = Number(task.rewardAmountJpy) || 0;
     const perStaffRewardJpy = staffCount > 0 ? Math.round(reward / staffCount) : reward;
 
+    const matchedSessions = Array.from(
+      new Set([
+        ...(sessionsByRoomDate.get(`${task.roomId}__${task.cleaningDate}`) || []),
+        ...(sessionsByRoomDate.get(`CODE:${task.roomCode}__${task.cleaningDate}`) || []),
+      ])
+    );
+
+    let liveProgress;
+    if (matchedSessions.length === 0) {
+      liveProgress = deriveSessionLiveProgress(null);
+    } else if (matchedSessions.length === 1) {
+      liveProgress = deriveSessionLiveProgress(matchedSessions[0]);
+    } else {
+      const combined = {
+        startedAt: matchedSessions
+          .map((s) => s.startedAt)
+          .filter(Boolean)
+          .sort()[0] || null,
+        endedAt: matchedSessions
+          .map((s) => s.endedAt)
+          .filter(Boolean)
+          .sort()
+          .slice(-1)[0] || null,
+        completedAt: matchedSessions
+          .map((s) => s.completedAt)
+          .filter(Boolean)
+          .sort()
+          .slice(-1)[0] || null,
+        livePhase: matchedSessions.some((s) => s.livePhase === 'completed')
+          ? 'completed'
+          : 'in_progress',
+        photos: matchedSessions.flatMap((s) => s.photos || []),
+        messages: matchedSessions.flatMap((s) => s.messages || []),
+        staffName: Array.from(
+          new Set(matchedSessions.map((s) => s.staffName).filter(Boolean))
+        ).join(', '),
+      };
+      liveProgress = deriveSessionLiveProgress(combined);
+    }
+
     return {
       ...task,
       assignedStaffNames,
       assignedStaffName: staffCount > 0 ? assignedStaffNames.join(', ') : '未割当',
       perStaffRewardJpy,
+      liveProgress,
       roomInfo: room
         ? {
             id: room.id,

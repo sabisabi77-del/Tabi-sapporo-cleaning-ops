@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BellRing,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   Lock,
   Plus,
   RefreshCw,
+  Send,
   Settings2,
   Trash2,
   Users,
@@ -21,11 +23,20 @@ import {
   deleteStaffMember,
   fetchLineStatus,
   fetchMonthlyReport,
+  fetchUnassignedAlerts,
   getMonthlyCsvUrl,
+  sendOkamotoAlertNow,
   updateLineConfig,
+  updateOkamotoAlertConfig,
   updateRewardConfig,
 } from '../api';
-import type { LineStatusResponse, MonthlyReportResponse, Room, StaffConfig } from '../types';
+import type {
+  LineStatusResponse,
+  MonthlyReportResponse,
+  Room,
+  StaffConfig,
+  UnassignedAlertsResponse,
+} from '../types';
 import { SameDayTurnoverBadge, formatDateJp, formatJpy } from './StatusBadge';
 
 interface MonthlyRewardViewProps {
@@ -74,6 +85,13 @@ export const MonthlyRewardView: React.FC<MonthlyRewardViewProps> = ({
   const [secretInput, setSecretInput] = useState('');
   const [pendingNameDrafts, setPendingNameDrafts] = useState<Record<string, string>>({});
 
+  // Okamoto-san unassigned shift alert settings (7d / 3d / 1d / Today)
+  const [okamotoAlerts, setOkamotoAlerts] = useState<UnassignedAlertsResponse | null>(null);
+  const [okamotoEnabled, setOkamotoEnabled] = useState(false);
+  const [okamotoTime, setOkamotoTime] = useState('09:00');
+  const [okamotoLineId, setOkamotoLineId] = useState('');
+  const [sendingOkamotoTest, setSendingOkamotoTest] = useState(false);
+
   useEffect(() => {
     setReward1Br(staffConfig.defaultRewardByBedrooms?.['1'] ?? 2500);
     setReward2Br(staffConfig.defaultRewardByBedrooms?.['2'] ?? 3500);
@@ -103,6 +121,14 @@ export const MonthlyRewardView: React.FC<MonthlyRewardViewProps> = ({
     if (subTab === 'settings') {
       fetchLineStatus()
         .then(setLineStatus)
+        .catch(() => {});
+      fetchUnassignedAlerts()
+        .then((res) => {
+          setOkamotoAlerts(res);
+          setOkamotoEnabled(res.config.enabled);
+          setOkamotoTime(res.config.sendTimeJst || '09:00');
+          setOkamotoLineId(res.config.recipientLineUserId || '');
+        })
         .catch(() => {});
     }
   }, [subTab]);
@@ -700,26 +726,34 @@ export const MonthlyRewardView: React.FC<MonthlyRewardViewProps> = ({
               </div>
             )}
 
-            <form onSubmit={handleSaveLine} className="grid gap-3 md:grid-cols-3">
+            <form onSubmit={handleSaveLine} autoComplete="off" className="grid gap-3 md:grid-cols-3">
               <input
-                type="password"
+                type="text"
+                name="line_channel_secret_manual"
+                autoComplete="off"
+                spellCheck={false}
                 value={secretInput}
                 onChange={(e) => setSecretInput(e.target.value)}
                 placeholder={
-                  lineStatus?.hasChannelSecret ? 'Channel Secret（設定済・上書き時のみ入力）' : 'LINE Channel Secret'
+                  lineStatus?.hasChannelSecret
+                    ? 'Channel Secret（設定済・上書き時のみ32文字を貼付）'
+                    : 'LINE Channel Secret（32文字）'
                 }
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                className="rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
               />
               <input
-                type="password"
+                type="text"
+                name="line_access_token_manual"
+                autoComplete="off"
+                spellCheck={false}
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 placeholder={
                   lineStatus?.hasChannelAccessToken
-                    ? 'Access Token（設定済・上書き時のみ入力）'
-                    : 'LINE Channel Access Token'
+                    ? 'Access Token（設定済・上書き時のみ貼付）'
+                    : 'LINE Channel Access Token（長期）'
                 }
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                className="rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
               />
               <button
                 type="submit"
@@ -764,6 +798,113 @@ export const MonthlyRewardView: React.FC<MonthlyRewardViewProps> = ({
                     </button>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Okamoto-san Unassigned Shift Alert (7d / 3d / 1d / Today) */}
+          <div className="space-y-4 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-sm font-black text-slate-900">
+                <BellRing className="h-4 w-4 text-amber-600" />
+                岡本幸子さん シフト未設定通知（1週間前・3日前・1日前・当日）
+              </h3>
+              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-900">
+                岡本さん個人LINE宛のみ（グループLINEへは絶対送信しません）
+              </span>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-4">
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={okamotoEnabled}
+                  onChange={(e) => setOkamotoEnabled(e.target.checked)}
+                  className="h-4 w-4 rounded text-indigo-600"
+                />
+                毎日自動通知をON
+              </label>
+
+              <div>
+                <label className="mb-1 block text-[10px] font-bold text-slate-500">通知時刻（日本時間）</label>
+                <input
+                  type="time"
+                  value={okamotoTime}
+                  onChange={(e) => setOkamotoTime(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="mb-1 block text-[10px] font-bold text-slate-500">
+                  岡本幸子さんの個人LINE User ID（Uから始まるID）
+                </label>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  value={okamotoLineId}
+                  onChange={(e) => setOkamotoLineId(e.target.value)}
+                  placeholder="例：Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx（未紐づけLINEユーザーから紐づけ可）"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-1.5 font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={savingConfig}
+                onClick={async () => {
+                  setSavingConfig(true);
+                  try {
+                    await updateOkamotoAlertConfig({
+                      enabled: okamotoEnabled,
+                      sendTimeJst: okamotoTime,
+                      recipientLineUserId: okamotoLineId,
+                    });
+                    const fresh = await fetchUnassignedAlerts();
+                    setOkamotoAlerts(fresh);
+                    onToast('success', '岡本さんへの未設定通知設定を保存しました');
+                  } finally {
+                    setSavingConfig(false);
+                  }
+                }}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white hover:bg-indigo-700"
+              >
+                通知設定を保存
+              </button>
+
+              <button
+                type="button"
+                disabled={sendingOkamotoTest}
+                onClick={async () => {
+                  setSendingOkamotoTest(true);
+                  try {
+                    const res = await sendOkamotoAlertNow();
+                    if (res.ok) {
+                      onToast('success', '岡本さん個人LINEへテスト通知を送信しました');
+                    } else {
+                      onToast('error', res.error || '送信に失敗しました');
+                    }
+                  } catch (err) {
+                    onToast('error', err instanceof Error ? err.message : '送信に失敗しました');
+                  } finally {
+                    setSendingOkamotoTest(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400 bg-amber-50 px-4 py-2 text-xs font-black text-amber-900 hover:bg-amber-100"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {sendingOkamotoTest ? '送信中...' : '今すぐ岡本さん個人LINEへテスト送信'}
+              </button>
+            </div>
+
+            {okamotoAlerts && (
+              <div className="rounded-xl bg-slate-50 p-3 text-xs">
+                <div className="font-bold text-slate-600">本日の通知文面プレビュー：</div>
+                <pre className="mt-1 whitespace-pre-wrap font-sans text-xs text-slate-800">
+                  {okamotoAlerts.previewMessage}
+                </pre>
               </div>
             )}
           </div>

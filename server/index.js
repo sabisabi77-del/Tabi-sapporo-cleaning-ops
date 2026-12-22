@@ -14,9 +14,11 @@ import {
   loadFacilities,
   loadGuestReviews,
   loadLineConfig,
+  loadOkamotoAlertConfig,
   loadPhotoInbox,
   loadQualityStandards,
   loadReservations,
+  loadRoomKeyCodes,
   loadRooms,
   loadSheetSyncConfig,
   loadStaffConfig,
@@ -26,9 +28,11 @@ import {
   saveEmergencyShifts,
   saveGuestReviews,
   saveLineConfig,
+  saveOkamotoAlertConfig,
   savePhotoInbox,
   saveQualityStandards,
   saveReservations,
+  saveRoomKeyCodes,
   saveSheetSyncConfig,
   saveStaffConfig,
   toJstIsoString,
@@ -54,6 +58,7 @@ import {
   parseSapporoSpreadsheetXlsx,
 } from './sheetImporter.js';
 import { buildDefaultRoomStandard, runAiPhotoCheck } from './photoAiChecker.js';
+import { computeUnassignedAlerts, runOkamotoAlertIfDue } from './unassignedAlertEngine.js';
 import {
   PLATFORM_CONFIG,
   buildIncentiveEvaluationTable,
@@ -429,13 +434,14 @@ app.delete('/api/staff/:id', async (req, res) => {
 app.get('/api/cleaning-tasks', async (req, res) => {
   try {
     const { date, from, to, staff } = req.query;
-    const [facilitiesData, rooms, reservationsData, cleaningTasksData, staffConfig] =
+    const [facilitiesData, rooms, reservationsData, cleaningTasksData, staffConfig, inbox] =
       await Promise.all([
         loadFacilities(),
         loadRooms(),
         loadReservations(),
         loadCleaningTasks(),
         loadStaffConfig(),
+        loadPhotoInbox(),
       ]);
 
     const syncPlan = computeSyncPlan({
@@ -455,6 +461,7 @@ app.get('/api/cleaning-tasks', async (req, res) => {
       tasks: sapporoTasks,
       rooms,
       reservationsData,
+      photoSessions: inbox.sessions || [],
       facilityId: SAPPORO_FACILITY_ID,
     });
 
@@ -1592,6 +1599,163 @@ app.get('/api/reports/monthly/csv', async (req, res) => {
 });
 
 // ============================================================================
+// Room Key Codes (Monthly Keypad PIN + Post Dial + Physical Key Box — 23 Rooms)
+// ============================================================================
+app.get('/api/room-key-codes', async (req, res) => {
+  try {
+    const month = String(req.query.month || getJstTodayDate().slice(0, 7));
+    const [rooms, keyData] = await Promise.all([loadRooms(), loadRoomKeyCodes()]);
+    const storedMap = keyData.rooms || {};
+
+    const items = rooms.map((r) => {
+      const entry = storedMap[r.id] || {};
+      const monthlyPinByMonth = entry.monthlyPinByMonth || {};
+      return {
+        roomId: r.id,
+        roomCode: r.roomCode,
+        buildingName: r.buildingName,
+        roomNumber: r.roomNumber,
+        floor: r.floor,
+        bedrooms: r.bedrooms,
+        address: r.address,
+        monthlyPin: monthlyPinByMonth[month] || '',
+        monthlyPinByMonth,
+        postDialCode: entry.postDialCode || '',
+        keyBoxCode: entry.keyBoxCode || '',
+        keyLocationNote: entry.keyLocationNote || '',
+        updatedAt: entry.updatedAt || null,
+      };
+    });
+
+    res.json({
+      facilityId: SAPPORO_FACILITY_ID,
+      month,
+      updatedAt: keyData.updatedAt,
+      items,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/room-key-codes/:roomId', async (req, res) => {
+  try {
+    const roomId = req.params.roomId;
+    const body = req.body || {};
+    const month = String(body.month || getJstTodayDate().slice(0, 7));
+    const keyData = await loadRoomKeyCodes();
+    const prev = keyData.rooms?.[roomId] || { roomId, monthlyPinByMonth: {} };
+    const nextMonthlyPins = { ...(prev.monthlyPinByMonth || {}) };
+    if (body.monthlyPin !== undefined) {
+      nextMonthlyPins[month] = String(body.monthlyPin).trim();
+    }
+
+    const updated = {
+      ...prev,
+      roomId,
+      ...(body.roomCode !== undefined ? { roomCode: String(body.roomCode) } : {}),
+      ...(body.postDialCode !== undefined ? { postDialCode: String(body.postDialCode).trim() } : {}),
+      ...(body.keyBoxCode !== undefined ? { keyBoxCode: String(body.keyBoxCode).trim() } : {}),
+      ...(body.keyLocationNote !== undefined
+        ? { keyLocationNote: String(body.keyLocationNote).trim() }
+        : {}),
+      monthlyPinByMonth: nextMonthlyPins,
+      updatedAt: toJstIsoString(),
+    };
+
+    const nextRooms = { ...(keyData.rooms || {}), [roomId]: updated };
+    await saveRoomKeyCodes({ rooms: nextRooms });
+    res.json({ ok: true, item: updated });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/room-key-codes/bulk', async (req, res) => {
+  try {
+    const month = String(req.body?.month || getJstTodayDate().slice(0, 7));
+    const items = Array.isArray(req.body?.items) ? req.body.items : [];
+    const keyData = await loadRoomKeyCodes();
+    const nextRooms = { ...(keyData.rooms || {}) };
+    const nowIso = toJstIsoString();
+
+    for (const it of items) {
+      if (!it?.roomId) continue;
+      const prev = nextRooms[it.roomId] || { roomId: it.roomId, monthlyPinByMonth: {} };
+      const nextMonthlyPins = { ...(prev.monthlyPinByMonth || {}) };
+      if (it.monthlyPin !== undefined) {
+        nextMonthlyPins[month] = String(it.monthlyPin).trim();
+      }
+      nextRooms[it.roomId] = {
+        ...prev,
+        roomId: it.roomId,
+        roomCode: it.roomCode || prev.roomCode || '',
+        postDialCode:
+          it.postDialCode !== undefined ? String(it.postDialCode).trim() : prev.postDialCode || '',
+        keyBoxCode:
+          it.keyBoxCode !== undefined ? String(it.keyBoxCode).trim() : prev.keyBoxCode || '',
+        keyLocationNote:
+          it.keyLocationNote !== undefined
+            ? String(it.keyLocationNote).trim()
+            : prev.keyLocationNote || '',
+        monthlyPinByMonth: nextMonthlyPins,
+        updatedAt: nowIso,
+      };
+    }
+
+    await saveRoomKeyCodes({ rooms: nextRooms });
+    res.json({ ok: true, savedCount: items.length, month });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================================
+// Unassigned Shift Alerts for Okamoto-san (7d / 3d / 1d / Today)
+// ============================================================================
+app.get('/api/unassigned-alerts', async (_req, res) => {
+  try {
+    const data = await computeUnassignedAlerts();
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/unassigned-alerts/config', async (req, res) => {
+  try {
+    const curr = await loadOkamotoAlertConfig();
+    const body = req.body || {};
+    const next = {
+      ...curr,
+      ...(typeof body.enabled === 'boolean' ? { enabled: body.enabled } : {}),
+      ...(typeof body.sendTimeJst === 'string' && /^\d{2}:\d{2}$/.test(body.sendTimeJst)
+        ? { sendTimeJst: body.sendTimeJst }
+        : {}),
+      ...(typeof body.recipientLineUserId === 'string'
+        ? { recipientLineUserId: body.recipientLineUserId.trim() }
+        : {}),
+    };
+    const saved = await saveOkamotoAlertConfig(next);
+    res.json({ ok: true, config: saved });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/unassigned-alerts/send-now', async (_req, res) => {
+  try {
+    const result = await runOkamotoAlertIfDue({ force: true });
+    if (!result.ok) {
+      return res.status(400).json(result);
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ============================================================================
 // Production Static Frontend Serving (Single-URL Render Mode)
 // ============================================================================
 const DIST_DIR = path.join(APP_ROOT, 'dist');
@@ -1607,6 +1771,14 @@ if (shouldServeStatic && fsSync.existsSync(DIST_DIR)) {
     res.sendFile(path.join(DIST_DIR, 'index.html'));
   });
 }
+
+// Check once per minute for Okamoto-san's 1-on-1 unassigned shift reminder (7d/3d/1d/today)
+// Strictly 1-on-1 to Okamoto-san only when explicitly enabled; NEVER posts to staff LINE groups.
+setInterval(() => {
+  runOkamotoAlertIfDue({ force: false }).catch((err) =>
+    console.warn('[OkamotoAlert] Error:', err.message)
+  );
+}, 60 * 1000);
 
 runStartupSapporoMigration().finally(() => {
   app.listen(PORT, '0.0.0.0', () => {

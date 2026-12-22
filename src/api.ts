@@ -12,10 +12,12 @@ import type {
   QualityStandardsResponse,
   ReviewPlatform,
   Room,
+  RoomKeyCodeItem,
   RoomSetupStandard,
   SheetSyncConfig,
   StaffConfig,
   SyncStatus,
+  UnassignedAlertsResponse,
   UserRole,
 } from './types';
 
@@ -442,4 +444,55 @@ export async function simulateLinePhotoReport(payload: {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+// Room Key Codes (Monthly Keypad PIN + Post + Physical Key Box)
+export async function fetchRoomKeyCodes(month: string): Promise<{
+  facilityId: string;
+  month: string;
+  updatedAt: string;
+  items: RoomKeyCodeItem[];
+}> {
+  return requestJson(`/api/room-key-codes?month=${encodeURIComponent(month)}`);
+}
+
+export async function bulkSaveRoomKeyCodes(payload: {
+  month: string;
+  items: Array<{
+    roomId: string;
+    roomCode: string;
+    monthlyPin: string;
+    postDialCode: string;
+    keyBoxCode: string;
+    keyLocationNote: string;
+  }>;
+}): Promise<{ ok: boolean; savedCount: number; month: string }> {
+  return requestJson('/api/room-key-codes/bulk', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// Unassigned Shift Alerts for Okamoto-san (7d / 3d / 1d / Today)
+export async function fetchUnassignedAlerts(): Promise<UnassignedAlertsResponse> {
+  return requestJson('/api/unassigned-alerts');
+}
+
+export async function updateOkamotoAlertConfig(payload: {
+  enabled?: boolean;
+  sendTimeJst?: string;
+  recipientLineUserId?: string;
+}): Promise<{ ok: boolean }> {
+  return requestJson('/api/unassigned-alerts/config', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function sendOkamotoAlertNow(): Promise<{
+  ok: boolean;
+  triggeredCount?: number;
+  error?: string;
+}> {
+  return requestJson('/api/unassigned-alerts/send-now', { method: 'POST' });
 }

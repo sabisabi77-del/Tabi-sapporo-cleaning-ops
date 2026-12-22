@@ -14,7 +14,13 @@ import {
   ShieldAlert,
   UserCheck,
 } from 'lucide-react';
-import type { CleaningTask, Room, StaffMember, SyncStatus } from '../types';
+import type {
+  CleaningTask,
+  Room,
+  StaffMember,
+  SyncStatus,
+  UnassignedAlertsResponse,
+} from '../types';
 import { SameDayTurnoverBadge, addDays, formatDateJp, formatJpy } from './StatusBadge';
 import { SpreadsheetImportBar } from './SpreadsheetImportBar';
 
@@ -35,6 +41,7 @@ interface ScheduleViewProps {
   tasks: CleaningTask[];
   staffList: StaffMember[];
   emergencyAssignments?: Record<string, string>;
+  unassignedAlerts?: UnassignedAlertsResponse | null;
   syncStatus: SyncStatus;
   isSyncing: boolean;
   onSync: () => void;
@@ -55,6 +62,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   tasks,
   staffList,
   emergencyAssignments = {},
+  unassignedAlerts = null,
   syncStatus,
   isSyncing,
   onSync,
@@ -196,8 +204,77 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const pendingTotal =
     syncStatus.pendingNewCount + syncStatus.pendingUpdateCount + syncStatus.pendingRemovalCount;
 
+  const triggeredAlertMilestones = (unassignedAlerts?.milestoneGroups || []).filter(
+    (g) => g.count > 0
+  );
+
   return (
     <div className="space-y-4">
+      {/* Unassigned Shift Alert Banner for Okamoto-san (Today / 1d / 3d / 7d) */}
+      {(triggeredAlertMilestones.length > 0 || (unassignedAlerts?.allWithin7Days?.length || 0) > 0) && (
+        <div className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-black text-amber-950">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
+              <span>
+                岡本さん確認：シフト未設定アラート（1週間前・3日前・1日前・当日）
+              </span>
+            </div>
+            <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-xs font-black text-white">
+              7日以内の未割当 {unassignedAlerts?.allWithin7Days?.length || 0}室
+            </span>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {(unassignedAlerts?.milestoneGroups || []).map((g) => (
+              <button
+                key={g.daysBefore}
+                type="button"
+                disabled={g.count === 0}
+                onClick={() => {
+                  setSubView('daily');
+                  setDailyRangeMode('single_date');
+                  setSelectedDate(g.targetDate);
+                  setFilterStaff('未割当');
+                }}
+                className={`rounded-xl px-3 py-1.5 text-xs font-black transition ${
+                  g.count > 0
+                    ? g.daysBefore === 0
+                      ? 'bg-red-600 text-white shadow hover:bg-red-700'
+                      : g.daysBefore === 1
+                        ? 'bg-orange-500 text-white shadow hover:bg-orange-600'
+                        : 'bg-amber-500 text-white shadow hover:bg-amber-600'
+                    : 'bg-white text-slate-400 ring-1 ring-slate-200'
+                }`}
+              >
+                {g.label}（{g.dateJp}）：{g.count > 0 ? `未設定 ${g.count}室` : 'OK'}
+              </button>
+            ))}
+          </div>
+
+          {unassignedAlerts && unassignedAlerts.allWithin7Days.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+              {unassignedAlerts.allWithin7Days.map((item) => (
+                <button
+                  key={item.taskId}
+                  type="button"
+                  onClick={() => {
+                    setSubView('daily');
+                    setDailyRangeMode('single_date');
+                    setSelectedDate(item.cleaningDate);
+                    setFilterStaff('ALL');
+                  }}
+                  className="rounded-lg bg-white px-2.5 py-1 font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+                >
+                  {item.dateJp} {item.roomCode}
+                  {item.isSameDayTurnover ? ' 🔴15:00' : ''}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {onRefreshAll && onToast && (
         <SpreadsheetImportBar
           facilityId={facilityId}
@@ -589,10 +666,26 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onSelectTask(task)}
-                                className="rounded-lg bg-slate-900 px-2.5 py-1 text-sm font-black text-white hover:bg-indigo-700"
+                                className="rounded-lg bg-slate-900 px-2.5 py-1 text-base font-black text-white hover:bg-indigo-700"
                               >
                                 {task.roomCode}
                               </button>
+                              {task.liveProgress?.state === 'completed' && (
+                                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-black text-white">
+                                  🟢 LINE完了{' '}
+                                  {task.liveProgress.completedAt
+                                    ? task.liveProgress.completedAt.slice(11, 16)
+                                    : ''}
+                                </span>
+                              )}
+                              {task.liveProgress?.state === 'in_progress' && (
+                                <span className="rounded-full bg-sky-600 px-2.5 py-0.5 text-xs font-black text-white">
+                                  🔵 LINE清掃中{' '}
+                                  {task.liveProgress.startedAt
+                                    ? `${task.liveProgress.startedAt.slice(11, 16)}〜`
+                                    : ''}
+                                </span>
+                              )}
                               {task.isSameDayTurnover ? (
                                 <SameDayTurnoverBadge deadlineTime={task.deadlineTime} />
                               ) : (
@@ -776,7 +869,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                       <span className={t.isSameDayTurnover ? 'text-red-700' : 'text-slate-700'}>
                                         {t.isSameDayTurnover ? '🔴15:00' : t.deadlineTime}
                                       </span>
-                                      <span className="text-slate-500">{formatJpy(t.rewardAmountJpy)}</span>
+                                      <span>
+                                        {t.liveProgress?.state === 'completed'
+                                          ? '🟢済'
+                                          : t.liveProgress?.state === 'in_progress'
+                                            ? '🔵中'
+                                            : formatJpy(t.rewardAmountJpy)}
+                                      </span>
                                     </div>
                                     <div className="mt-0.5 truncate text-[11px] font-bold text-slate-900">
                                       {assigned.length > 0 ? assigned.join('・') : '未割当'}
