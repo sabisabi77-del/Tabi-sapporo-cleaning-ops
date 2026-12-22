@@ -528,6 +528,42 @@ export async function runStartupSapporoMigration() {
       await saveStaffConfig(cfg);
     }
 
+    // One-time safe import of bundled 23-room key codes (AL Pass / Post / Key Box / 12-month Sesami & SwitchBot)
+    const bundledKeyPath = path.join(BUNDLED_LOCAL_DATA_DIR, 'room_key_codes.json');
+    if (fsSync.existsSync(bundledKeyPath)) {
+      const bundledKeys = await readJsonFile(bundledKeyPath, null);
+      const liveKeys = await loadRoomKeyCodes();
+      const targetVer = bundledKeys?.version || '2026-12-keys-v1';
+      if (bundledKeys && liveKeys.version !== targetVer) {
+        const mergedRooms = { ...(liveKeys.rooms || {}) };
+        for (const [roomId, bRoom] of Object.entries(bundledKeys.rooms || {})) {
+          const curRoom = mergedRooms[roomId] || {};
+          mergedRooms[roomId] = {
+            ...bRoom,
+            ...curRoom,
+            alPass: curRoom.alPass || bRoom.alPass || '',
+            entranceCall: curRoom.entranceCall || bRoom.entranceCall || '',
+            postDialCode: curRoom.postDialCode || bRoom.postDialCode || '',
+            keyBoxCode: curRoom.keyBoxCode || bRoom.keyBoxCode || '',
+            keyLocationNote: curRoom.keyLocationNote || bRoom.keyLocationNote || '',
+            monthlyPinByMonth: {
+              ...(bRoom.monthlyPinByMonth || {}),
+              ...(curRoom.monthlyPinByMonth || {}),
+            },
+          };
+        }
+        await saveRoomKeyCodes({
+          version: targetVer,
+          monthlyMasterPins: {
+            ...(bundledKeys.monthlyMasterPins || {}),
+            ...(liveKeys.monthlyMasterPins || {}),
+          },
+          rooms: mergedRooms,
+        });
+        console.log(`[Migration] Synced 23-room key codes & 12-month keypad pins (${targetVer}).`);
+      }
+    }
+
     if (updatedCount > 0 || importedChanged) {
       await saveCleaningTasks({ facilityId: 'tabitabi-sapporo', tasks: nextTasks });
       console.log(`[Migration] Saved cleaning_tasks.json (${nextTasks.length} tasks).`);
@@ -691,12 +727,19 @@ export async function saveGuestReviews(data) {
 export async function loadRoomKeyCodes() {
   const stored = await readJsonFile(DATA_PATHS.roomKeyCodes, {
     facilityId: 'tabitabi-sapporo',
+    version: '',
     updatedAt: toJstIsoString(),
+    monthlyMasterPins: {},
     rooms: {},
   });
   return {
     facilityId: 'tabitabi-sapporo',
+    version: stored.version || '',
     updatedAt: stored.updatedAt || toJstIsoString(),
+    monthlyMasterPins:
+      stored.monthlyMasterPins && typeof stored.monthlyMasterPins === 'object'
+        ? stored.monthlyMasterPins
+        : {},
     rooms: stored.rooms && typeof stored.rooms === 'object' ? stored.rooms : {},
   };
 }
@@ -704,7 +747,12 @@ export async function loadRoomKeyCodes() {
 export async function saveRoomKeyCodes(data) {
   return writeJsonSafe(DATA_PATHS.roomKeyCodes, {
     facilityId: 'tabitabi-sapporo',
+    version: data.version || '2026-12-keys-v1',
     updatedAt: toJstIsoString(),
+    monthlyMasterPins:
+      data.monthlyMasterPins && typeof data.monthlyMasterPins === 'object'
+        ? data.monthlyMasterPins
+        : {},
     rooms: data.rooms && typeof data.rooms === 'object' ? data.rooms : {},
   });
 }

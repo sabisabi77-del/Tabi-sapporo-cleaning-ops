@@ -6,6 +6,7 @@ import type {
   GuestReviewItem,
   IncentiveEvaluationResponse,
   LineStatusResponse,
+  MonthlyMasterPinRule,
   MonthlyReportResponse,
   PhotoAiCheckResult,
   PhotoReportSession,
@@ -446,10 +447,12 @@ export async function simulateLinePhotoReport(payload: {
   });
 }
 
-// Room Key Codes (Monthly Keypad PIN + Post + Physical Key Box)
+// Room Key Codes (Monthly Keypad PIN + AL Pass + Post + Physical Key Box)
 export async function fetchRoomKeyCodes(month: string): Promise<{
   facilityId: string;
   month: string;
+  monthRule: MonthlyMasterPinRule;
+  monthlyMasterPins: Record<string, MonthlyMasterPinRule>;
   updatedAt: string;
   items: RoomKeyCodeItem[];
 }> {
@@ -458,9 +461,12 @@ export async function fetchRoomKeyCodes(month: string): Promise<{
 
 export async function bulkSaveRoomKeyCodes(payload: {
   month: string;
+  monthRule?: MonthlyMasterPinRule;
   items: Array<{
     roomId: string;
     roomCode: string;
+    alPass: string;
+    entranceCall: string;
     monthlyPin: string;
     postDialCode: string;
     keyBoxCode: string;

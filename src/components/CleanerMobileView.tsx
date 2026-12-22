@@ -438,23 +438,42 @@ export const CleanerMobileView: React.FC<CleanerMobileViewProps> = ({
                     )}
                   </div>
 
-                  {/* Row 4: Monthly PIN quick display if registered */}
-                  {roomKey && (roomKey.monthlyPin || roomKey.postDialCode || roomKey.keyBoxCode) && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-base font-black text-indigo-950">
-                      <KeyRound className="h-5 w-5 text-indigo-600" />
-                      {roomKey.monthlyPin && (
-                        <span>テンキー: <span className="font-mono text-xl">{roomKey.monthlyPin}</span></span>
-                      )}
-                      {roomKey.postDialCode && (
-                        <span className="text-sm font-bold text-slate-700">
-                          / ポスト: <span className="font-mono text-base">{roomKey.postDialCode}</span>
+                  {/* Row 4: Monthly PIN, AL Pass, Post & Key Box quick display */}
+                  {roomKey && (
+                    <div className="space-y-1.5 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-950">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1 text-indigo-800">
+                          <KeyRound className="h-4 w-4" />
+                          テンキー:
                         </span>
-                      )}
-                      {roomKey.keyBoxCode && (
-                        <span className="text-sm font-bold text-amber-900">
-                          / キーケース: <span className="font-mono text-base">{roomKey.keyBoxCode}</span>
-                        </span>
-                      )}
+                        {roomKey.monthlyPin ? (
+                          <span className="font-mono text-xl">{roomKey.monthlyPin}</span>
+                        ) : (
+                          <>
+                            <span>
+                              SB <span className="font-mono text-xl">{roomKey.switchBotPin || '-'}</span>
+                            </span>
+                            <span>
+                              / Sesami <span className="font-mono text-xl">{roomKey.sesamiPin || '-'}</span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-slate-700">
+                        {roomKey.alPass && (
+                          <span>
+                            AL: <span className="font-mono text-base font-black text-sky-900">{roomKey.alPass}</span>
+                            {roomKey.entranceCall ? ` (${roomKey.entranceCall})` : ''}
+                          </span>
+                        )}
+                        {roomKey.postDialCode && <span>ポスト: {roomKey.postDialCode}</span>}
+                        {roomKey.keyBoxCode && (
+                          <span className="text-amber-900">
+                            キーケース: <span className="font-mono text-base font-black">{roomKey.keyBoxCode}</span>
+                            {roomKey.keyLocationNote ? ` (${roomKey.keyLocationNote})` : ''}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
 

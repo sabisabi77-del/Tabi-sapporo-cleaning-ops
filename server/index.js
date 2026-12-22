@@ -1599,17 +1599,26 @@ app.get('/api/reports/monthly/csv', async (req, res) => {
 });
 
 // ============================================================================
-// Room Key Codes (Monthly Keypad PIN + Post Dial + Physical Key Box — 23 Rooms)
+// Room Key Codes (Monthly Keypad PIN + AL Pass + Post Dial + Physical Key Box)
 // ============================================================================
 app.get('/api/room-key-codes', async (req, res) => {
   try {
     const month = String(req.query.month || getJstTodayDate().slice(0, 7));
+    const mm = month.slice(5, 7);
     const [rooms, keyData] = await Promise.all([loadRooms(), loadRoomKeyCodes()]);
     const storedMap = keyData.rooms || {};
+    const masterMap = keyData.monthlyMasterPins || {};
+    const monthRule = masterMap[mm] || { sesami: '', switchBotPrefix: '' };
 
     const items = rooms.map((r) => {
       const entry = storedMap[r.id] || {};
       const monthlyPinByMonth = entry.monthlyPinByMonth || {};
+      const roomNumDigits = String(r.roomNumber || '').replace(/\D/g, '');
+      const switchBotPin =
+        monthRule.switchBotPrefix && roomNumDigits
+          ? `${monthRule.switchBotPrefix}${roomNumDigits}`
+          : '';
+      const sesamiPin = monthRule.sesami || '';
       return {
         roomId: r.id,
         roomCode: r.roomCode,
@@ -1618,7 +1627,11 @@ app.get('/api/room-key-codes', async (req, res) => {
         floor: r.floor,
         bedrooms: r.bedrooms,
         address: r.address,
+        alPass: entry.alPass || '',
+        entranceCall: entry.entranceCall || '',
         monthlyPin: monthlyPinByMonth[month] || '',
+        sesamiPin,
+        switchBotPin,
         monthlyPinByMonth,
         postDialCode: entry.postDialCode || '',
         keyBoxCode: entry.keyBoxCode || '',
@@ -1630,6 +1643,8 @@ app.get('/api/room-key-codes', async (req, res) => {
     res.json({
       facilityId: SAPPORO_FACILITY_ID,
       month,
+      monthRule,
+      monthlyMasterPins: masterMap,
       updatedAt: keyData.updatedAt,
       items,
     });
@@ -1654,6 +1669,8 @@ app.patch('/api/room-key-codes/:roomId', async (req, res) => {
       ...prev,
       roomId,
       ...(body.roomCode !== undefined ? { roomCode: String(body.roomCode) } : {}),
+      ...(body.alPass !== undefined ? { alPass: String(body.alPass).trim() } : {}),
+      ...(body.entranceCall !== undefined ? { entranceCall: String(body.entranceCall).trim() } : {}),
       ...(body.postDialCode !== undefined ? { postDialCode: String(body.postDialCode).trim() } : {}),
       ...(body.keyBoxCode !== undefined ? { keyBoxCode: String(body.keyBoxCode).trim() } : {}),
       ...(body.keyLocationNote !== undefined
@@ -1664,7 +1681,11 @@ app.patch('/api/room-key-codes/:roomId', async (req, res) => {
     };
 
     const nextRooms = { ...(keyData.rooms || {}), [roomId]: updated };
-    await saveRoomKeyCodes({ rooms: nextRooms });
+    await saveRoomKeyCodes({
+      version: keyData.version,
+      monthlyMasterPins: keyData.monthlyMasterPins,
+      rooms: nextRooms,
+    });
     res.json({ ok: true, item: updated });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1674,10 +1695,22 @@ app.patch('/api/room-key-codes/:roomId', async (req, res) => {
 app.post('/api/room-key-codes/bulk', async (req, res) => {
   try {
     const month = String(req.body?.month || getJstTodayDate().slice(0, 7));
+    const mm = month.slice(5, 7);
     const items = Array.isArray(req.body?.items) ? req.body.items : [];
+    const monthRulePatch = req.body?.monthRule;
     const keyData = await loadRoomKeyCodes();
     const nextRooms = { ...(keyData.rooms || {}) };
+    const nextMaster = { ...(keyData.monthlyMasterPins || {}) };
     const nowIso = toJstIsoString();
+
+    if (monthRulePatch && typeof monthRulePatch === 'object' && mm) {
+      nextMaster[mm] = {
+        sesami: String(monthRulePatch.sesami ?? nextMaster[mm]?.sesami ?? '').trim(),
+        switchBotPrefix: String(
+          monthRulePatch.switchBotPrefix ?? nextMaster[mm]?.switchBotPrefix ?? ''
+        ).trim(),
+      };
+    }
 
     for (const it of items) {
       if (!it?.roomId) continue;
@@ -1690,6 +1723,9 @@ app.post('/api/room-key-codes/bulk', async (req, res) => {
         ...prev,
         roomId: it.roomId,
         roomCode: it.roomCode || prev.roomCode || '',
+        alPass: it.alPass !== undefined ? String(it.alPass).trim() : prev.alPass || '',
+        entranceCall:
+          it.entranceCall !== undefined ? String(it.entranceCall).trim() : prev.entranceCall || '',
         postDialCode:
           it.postDialCode !== undefined ? String(it.postDialCode).trim() : prev.postDialCode || '',
         keyBoxCode:
@@ -1703,7 +1739,11 @@ app.post('/api/room-key-codes/bulk', async (req, res) => {
       };
     }
 
-    await saveRoomKeyCodes({ rooms: nextRooms });
+    await saveRoomKeyCodes({
+      version: keyData.version,
+      monthlyMasterPins: nextMaster,
+      rooms: nextRooms,
+    });
     res.json({ ok: true, savedCount: items.length, month });
   } catch (err) {
     res.status(500).json({ error: err.message });

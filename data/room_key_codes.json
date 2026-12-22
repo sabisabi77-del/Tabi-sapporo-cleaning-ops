@@ -1,5 +1,251 @@
 {
   "facilityId": "tabitabi-sapporo",
-  "updatedAt": "2026-12-22T11:40:00+09:00",
-  "rooms": {}
+  "version": "2026-12-keys-v1",
+  "updatedAt": "2026-12-22T12:15:00+09:00",
+  "monthlyMasterPins": {
+    "01": { "sesami": "887", "switchBotPrefix": "10" },
+    "02": { "sesami": "737", "switchBotPrefix": "11" },
+    "03": { "sesami": "366", "switchBotPrefix": "21" },
+    "04": { "sesami": "533", "switchBotPrefix": "13" },
+    "05": { "sesami": "888", "switchBotPrefix": "23" },
+    "06": { "sesami": "786", "switchBotPrefix": "24" },
+    "07": { "sesami": "573", "switchBotPrefix": "16" },
+    "08": { "sesami": "731", "switchBotPrefix": "17" },
+    "09": { "sesami": "885", "switchBotPrefix": "18" },
+    "10": { "sesami": "375", "switchBotPrefix": "37" },
+    "11": { "sesami": "551", "switchBotPrefix": "29" },
+    "12": { "sesami": "186", "switchBotPrefix": "39" }
+  },
+  "rooms": {
+    "sapporo-pa1001": {
+      "roomId": "sapporo-pa1001",
+      "roomCode": "PA1001",
+      "alPass": "0007E",
+      "entranceCall": "",
+      "postDialCode": "右へ2回 8 左へ1",
+      "keyBoxCode": "1167",
+      "keyLocationNote": "部屋のドア",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a703": {
+      "roomId": "sapporo-a703",
+      "roomCode": "A703",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 0 左へ3",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a1203": {
+      "roomId": "sapporo-a1203",
+      "roomCode": "A1203",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 0 左へ1",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a1802": {
+      "roomId": "sapporo-a1802",
+      "roomCode": "A1802",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 2 左へ3",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a1803": {
+      "roomId": "sapporo-a1803",
+      "roomCode": "A1803",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 8 左へ6",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a1903": {
+      "roomId": "sapporo-a1903",
+      "roomCode": "A1903",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 5 左へ3",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a2003": {
+      "roomId": "sapporo-a2003",
+      "roomCode": "A2003",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 4 左へ7",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-a2102": {
+      "roomId": "sapporo-a2102",
+      "roomCode": "A2102",
+      "alPass": "C1025",
+      "entranceCall": "呼5963",
+      "postDialCode": "右に2回 3 左へ7",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2201": {
+      "roomId": "sapporo-at2201",
+      "roomCode": "AT2201",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 8 左へ1回 2",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2205": {
+      "roomId": "sapporo-at2205",
+      "roomCode": "AT2205",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 6 左へ1回 9",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2402": {
+      "roomId": "sapporo-at2402",
+      "roomCode": "AT2402",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 1 左へ1回 9",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2404": {
+      "roomId": "sapporo-at2404",
+      "roomCode": "AT2404",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 5 左へ1回 8",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2501": {
+      "roomId": "sapporo-at2501",
+      "roomCode": "AT2501",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 6 左へ1回 1",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2502": {
+      "roomId": "sapporo-at2502",
+      "roomCode": "AT2502",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 6 左へ 0",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2605": {
+      "roomId": "sapporo-at2605",
+      "roomCode": "AT2605",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 1 左へ 7",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2606": {
+      "roomId": "sapporo-at2606",
+      "roomCode": "AT2606",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 9 左へ 3",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2702": {
+      "roomId": "sapporo-at2702",
+      "roomCode": "AT2702",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 2 左へ 8",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2802": {
+      "roomId": "sapporo-at2802",
+      "roomCode": "AT2802",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 0 左へ 1",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at2805": {
+      "roomId": "sapporo-at2805",
+      "roomCode": "AT2805",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 0 左へ 7",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at3002": {
+      "roomId": "sapporo-at3002",
+      "roomCode": "AT3002",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 3 左へ 6",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at3207": {
+      "roomId": "sapporo-at3207",
+      "roomCode": "AT3207",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 2 左へ1回 0",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-at3307": {
+      "roomId": "sapporo-at3307",
+      "roomCode": "AT3307",
+      "alPass": "C401",
+      "entranceCall": "呼0007",
+      "postDialCode": "右に2回 8 左へ6",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "",
+      "monthlyPinByMonth": {}
+    },
+    "sapporo-s61003": {
+      "roomId": "sapporo-s61003",
+      "roomCode": "S6 1003",
+      "alPass": "#2333",
+      "entranceCall": "",
+      "postDialCode": "左へ2回 7 右へ1回 6",
+      "keyBoxCode": "2432",
+      "keyLocationNote": "ポスト",
+      "monthlyPinByMonth": {}
+    }
+  }
 }

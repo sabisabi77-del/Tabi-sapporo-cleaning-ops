@@ -157,12 +157,21 @@ export interface RoomKeyCodeItem {
   floor: number;
   bedrooms: number;
   address: string;
+  alPass: string;
+  entranceCall: string;
   monthlyPin: string;
+  sesamiPin: string;
+  switchBotPin: string;
   monthlyPinByMonth: Record<string, string>;
   postDialCode: string;
   keyBoxCode: string;
   keyLocationNote: string;
   updatedAt: string | null;
+}
+
+export interface MonthlyMasterPinRule {
+  sesami: string;
+  switchBotPrefix: string;
 }
 
 export interface UnassignedAlertMilestone {
