@@ -698,6 +698,12 @@ export const MonthlyRewardView: React.FC<MonthlyRewardViewProps> = ({
                     Secret: {lineStatus.hasChannelSecret ? '✅設定済' : '❌未設定'} / Token:{' '}
                     {lineStatus.hasChannelAccessToken ? '✅設定済' : '❌未設定'}
                   </div>
+                  {lineStatus.botInfo?.displayName && (
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">
+                      接続中LINE公式：{lineStatus.botInfo.displayName}
+                      {lineStatus.botInfo.basicId ? ` (${lineStatus.botInfo.basicId})` : ''}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-slate-500">最終Webhook受信</div>

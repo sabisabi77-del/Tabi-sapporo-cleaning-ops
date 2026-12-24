@@ -52,6 +52,18 @@ async function fetchLineJson(url, accessToken) {
   }
 }
 
+export async function fetchLineBotInfo(accessToken) {
+  if (!accessToken) return null;
+  const info = await fetchLineJson('https://api.line.me/v2/bot/info', accessToken.trim());
+  if (!info) return null;
+  return {
+    displayName: info.displayName || '',
+    basicId: info.basicId || '',
+    userId: info.userId || '',
+    pictureUrl: info.pictureUrl || '',
+  };
+}
+
 export async function fetchLineGroupSummary(groupId, accessToken) {
   return fetchLineJson(
     `https://api.line.me/v2/bot/group/${encodeURIComponent(groupId)}/summary`,
@@ -497,6 +509,7 @@ export async function processLineEvents(events) {
             normalizedScore50,
             checkInDate: item.checkInDate,
             checkOutDate: item.checkOutDate || '',
+            dateInferred: Boolean(item.dateInferred),
             reviewDate: reportDate,
             guestName: item.guestName || '',
             comment: item.comment || '',

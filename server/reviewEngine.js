@@ -320,10 +320,11 @@ export function parseReviewReportLineText(rawText, rooms, referenceDate = new Da
     }
 
     const dateSource = metaLines.length > 0 ? metaLines.join(' ') : fullBlock;
-    const { checkInDate, checkOutDate } = extractStayDatesFromBlock(dateSource, referenceDate);
+    let { checkInDate, checkOutDate } = extractStayDatesFromBlock(dateSource, referenceDate);
+    let dateInferred = false;
     if (!checkInDate) {
-      errors.push(`${room.roomCode}: チェックイン日を読み取れませんでした`);
-      continue;
+      checkInDate = toJstIsoString(referenceDate).slice(0, 10);
+      dateInferred = true;
     }
 
     // Collect guest comment lines (excluding platform headers, pure score/date lines, and host reply boilerplate)
@@ -365,6 +366,7 @@ export function parseReviewReportLineText(rawText, rooms, referenceDate = new Da
       rawScore: scoreInfo.rawScore,
       checkInDate,
       checkOutDate,
+      dateInferred,
       guestName: '',
       comment,
     });

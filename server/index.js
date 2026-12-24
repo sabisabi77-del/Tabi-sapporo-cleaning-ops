@@ -48,6 +48,7 @@ import {
 } from './syncEngine.js';
 import {
   createSimulatedLinePhotoReport,
+  fetchLineBotInfo,
   processLineEvents,
   reparseExistingPhotoSessions,
   verifyLineSignature,
@@ -1311,6 +1312,7 @@ app.post('/api/guest-reviews/import', async (req, res) => {
         normalizedScore50,
         checkInDate: p.checkInDate,
         checkOutDate: p.checkOutDate || '',
+        dateInferred: Boolean(p.dateInferred),
         reviewDate: getJstTodayDate(),
         guestName: p.guestName,
         comment: p.comment,
@@ -1451,10 +1453,14 @@ app.get('/api/incentive-evaluation', async (req, res) => {
 app.get('/api/line/status', async (_req, res) => {
   try {
     const creds = await getEffectiveLineCredentials();
+    const botInfo = creds.channelAccessToken
+      ? await fetchLineBotInfo(creds.channelAccessToken)
+      : null;
     res.json({
       channelId: creds.channelId,
       hasChannelSecret: Boolean(creds.channelSecret),
       hasChannelAccessToken: Boolean(creds.channelAccessToken),
+      botInfo,
       silentModeLocked: true,
       autoReplyEnabled: false,
       autoNotifyEvaluation: false,

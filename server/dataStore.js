@@ -581,6 +581,41 @@ export async function runStartupSapporoMigration() {
       }
     }
 
+    // One-time safe import of bundled December 2026 guest reviews into persistent disk
+    const bundledReviewsPath = path.join(BUNDLED_LOCAL_DATA_DIR, 'guest_reviews.json');
+    if (fsSync.existsSync(bundledReviewsPath)) {
+      const bundledReviews = await readJsonFile(bundledReviewsPath, null);
+      const liveReviews = await loadGuestReviews();
+      const targetRevVer = bundledReviews?.seedVersion || null;
+      if (
+        bundledReviews &&
+        Array.isArray(bundledReviews.reviews) &&
+        bundledReviews.reviews.length > 0 &&
+        targetRevVer &&
+        liveReviews.seedVersion !== targetRevVer
+      ) {
+        const existing = Array.isArray(liveReviews.reviews) ? [...liveReviews.reviews] : [];
+        const makeKey = (r) =>
+          `${String(r.roomCode || '').toUpperCase().replace(/[\s\-_]+/g, '')}|${String(r.platform || '').toLowerCase()}|${r.checkInDate || ''}|${Number(r.rawScore)}`;
+        const existingKeys = new Set(existing.map(makeKey));
+        let addedReviews = 0;
+        for (const rev of bundledReviews.reviews) {
+          const k = makeKey(rev);
+          if (!existingKeys.has(k)) {
+            existing.push(rev);
+            existingKeys.add(k);
+            addedReviews += 1;
+          }
+        }
+        await saveGuestReviews({
+          ...liveReviews,
+          seedVersion: targetRevVer,
+          reviews: existing,
+        });
+        console.log(`[Migration] Synced bundled guest reviews (${targetRevVer}): +${addedReviews} added.`);
+      }
+    }
+
     if (updatedCount > 0 || importedChanged) {
       await saveCleaningTasks({ facilityId: 'tabitabi-sapporo', tasks: nextTasks });
       console.log(`[Migration] Saved cleaning_tasks.json (${nextTasks.length} tasks).`);
@@ -723,19 +758,23 @@ export async function saveEmergencyShifts(data) {
 export async function loadGuestReviews() {
   const stored = await readJsonFile(DATA_PATHS.guestReviews, {
     facilityId: 'tabitabi-sapporo',
+    seedVersion: '',
     updatedAt: toJstIsoString(),
     reviews: [],
   });
   return {
     facilityId: 'tabitabi-sapporo',
+    seedVersion: stored.seedVersion || '',
     updatedAt: stored.updatedAt || toJstIsoString(),
     reviews: Array.isArray(stored.reviews) ? stored.reviews : [],
   };
 }
 
 export async function saveGuestReviews(data) {
+  const prev = data.seedVersion !== undefined ? null : await readJsonFile(DATA_PATHS.guestReviews, {});
   return writeJsonSafe(DATA_PATHS.guestReviews, {
     facilityId: 'tabitabi-sapporo',
+    seedVersion: data.seedVersion !== undefined ? data.seedVersion : prev?.seedVersion || '',
     updatedAt: toJstIsoString(),
     reviews: Array.isArray(data.reviews) ? data.reviews : [],
   });

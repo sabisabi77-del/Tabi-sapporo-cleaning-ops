@@ -359,6 +359,12 @@ export interface LineStatusResponse {
   channelId: string;
   hasChannelSecret: boolean;
   hasChannelAccessToken: boolean;
+  botInfo?: {
+    displayName: string;
+    basicId: string;
+    userId: string;
+    pictureUrl: string;
+  } | null;
   silentModeLocked: boolean;
   autoReplyEnabled: boolean;
   autoNotifyEvaluation: boolean;
@@ -395,6 +401,7 @@ export interface GuestReviewItem {
   normalizedScore50: number;
   checkInDate: string;
   checkOutDate: string;
+  dateInferred?: boolean;
   reviewDate: string;
   guestName: string;
   comment: string;

@@ -505,7 +505,10 @@ export const IncentiveEvaluationView: React.FC<IncentiveEvaluationViewProps> = (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
                       {rev.platformLabel}: {rev.rawScore}/{rev.scaleMax} → {rev.normalizedScore50}点
                     </span>
-                    <span className="font-semibold text-slate-600">IN: {rev.checkInDate}</span>
+                    <span className="font-semibold text-slate-600">
+                      IN: {rev.checkInDate}
+                      {rev.dateInferred ? '（日付未記載・仮）' : ''}
+                    </span>
                     {rev.matchedCleaningDate ? (
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700 ring-1 ring-emerald-200">
                         直前清掃: {rev.matchedCleaningDate}（{rev.daysBeforeCheckIn === 0 ? '同日TO' : `${rev.daysBeforeCheckIn}日前`}）
