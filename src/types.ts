@@ -340,6 +340,7 @@ export interface PhotoReportSession {
 export interface LineGroupBinding {
   groupId: string;
   groupName: string;
+  groupType?: 'cleaning' | 'review';
   facilityId: string;
   connectedAt: string;
 }
@@ -364,6 +365,8 @@ export interface LineStatusResponse {
   webhookPath: string;
   publicBaseUrl: string;
   lastWebhookAt: string | null;
+  lastReviewImportedAt?: string | null;
+  lastReviewImportCount?: number;
   lastError?: string | null;
   groupBindings: LineGroupBinding[];
   pendingLineUsers: PendingLineUser[];
@@ -401,6 +404,9 @@ export interface GuestReviewItem {
   daysBeforeCheckIn: number | null;
   matchedStaffNames: string[];
   matchMethod: string;
+  source?: string;
+  lineGroupName?: string;
+  reportedBy?: string;
   createdAt: string;
 }
 

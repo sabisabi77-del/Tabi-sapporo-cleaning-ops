@@ -3,18 +3,28 @@ import {
   getEffectiveLineCredentials,
   getJstTodayDate,
   loadCleaningTasks,
+  loadGuestReviews,
   loadLineConfig,
   loadPhotoInbox,
   loadQualityStandards,
   loadRooms,
   loadStaffConfig,
   saveCleaningTasks,
+  saveGuestReviews,
   saveLineConfig,
   savePhotoInbox,
   saveUploadedFile,
   toJstIsoString,
 } from './dataStore.js';
 import { buildDefaultRoomStandard, runAiPhotoCheck } from './photoAiChecker.js';
+import {
+  PLATFORM_CONFIG,
+  isReviewReportGroupName,
+  makeReviewDedupKey,
+  matchPrecedingCleaning,
+  normalizeScoreTo50,
+  parseReviewReportLineText,
+} from './reviewEngine.js';
 
 export function verifyLineSignature(rawBodyBuffer, signatureHeader, channelSecret) {
   if (!channelSecret) return true;
@@ -349,20 +359,24 @@ function findMatchingStaff(lineUserId, lineDisplayName, staffConfig) {
  */
 export async function processLineEvents(events) {
   const { channelAccessToken, config: lineConfig } = await getEffectiveLineCredentials();
-  const [staffConfig, inboxData, cleaningTasksData, rooms] = await Promise.all([
+  const [staffConfig, inboxData, cleaningTasksData, rooms, reviewData] = await Promise.all([
     loadStaffConfig(),
     loadPhotoInbox(),
     loadCleaningTasks(),
     loadRooms(),
+    loadGuestReviews(),
   ]);
 
   let lineConfigDirty = false;
   let inboxDirty = false;
   let tasksDirty = false;
+  let reviewsDirty = false;
   const processedResults = [];
 
   const sessions = Array.isArray(inboxData.sessions) ? [...inboxData.sessions] : [];
   const allTasks = Array.isArray(cleaningTasksData.tasks) ? [...cleaningTasksData.tasks] : [];
+  const allReviews = Array.isArray(reviewData.reviews) ? [...reviewData.reviews] : [];
+  const reviewDedupKeys = new Set(allReviews.map((r) => makeReviewDedupKey(r)));
 
   for (const event of events || []) {
     const groupId = event?.source?.groupId || event?.source?.roomId || null;
@@ -375,14 +389,24 @@ export async function processLineEvents(events) {
     if (groupId && !lineConfig.groupBindings[groupId]) {
       const summary = await fetchLineGroupSummary(groupId, channelAccessToken);
       const groupName = summary?.groupName || `札幌清掃LINEグループ (${groupId.slice(-6)})`;
-      const autoStaff = detectAllStaffNamesFromText(groupName, staffConfig).map((s) => s.name);
+      const isReviewGroup = isReviewReportGroupName(groupName);
+      const autoStaff = isReviewGroup
+        ? []
+        : detectAllStaffNamesFromText(groupName, staffConfig).map((s) => s.name);
       lineConfig.groupBindings[groupId] = {
         groupId,
         groupName,
+        groupType: isReviewGroup ? 'review' : 'cleaning',
         facilityId: 'tabitabi-sapporo',
         defaultStaffNames: autoStaff,
         connectedAt: new Date().toISOString(),
       };
+      lineConfigDirty = true;
+    } else if (groupId && lineConfig.groupBindings[groupId] && !lineConfig.groupBindings[groupId].groupType) {
+      const gName = lineConfig.groupBindings[groupId].groupName || '';
+      lineConfig.groupBindings[groupId].groupType = isReviewReportGroupName(gName)
+        ? 'review'
+        : 'cleaning';
       lineConfigDirty = true;
     }
 
@@ -420,6 +444,94 @@ export async function processLineEvents(events) {
     const binding = groupId ? lineConfig.groupBindings[groupId] : null;
     const localIso = toJstIsoString(eventTime);
     const reportDate = localIso.slice(0, 10);
+    const msgType = event.message?.type;
+    const msgId = event.message?.id || `msg_${Date.now()}`;
+    const msgText = msgType === 'text' ? String(event.message?.text || '').trim() : '';
+
+    // ------------------------------------------------------------------
+    // Review Report LINE Routing (e.g., "Review Report Japan")
+    // Ingests guest reviews silently without touching cleaning sessions
+    // or adding review reporters to pending cleaner users.
+    // ------------------------------------------------------------------
+    const isReviewGroup =
+      binding?.groupType === 'review' || isReviewReportGroupName(binding?.groupName || '');
+    const parsedReviewAttempt =
+      msgType === 'text' && msgText
+        ? parseReviewReportLineText(msgText, rooms, eventTime)
+        : { parsed: [], errors: [], isReviewFormat: false };
+
+    if (isReviewGroup || parsedReviewAttempt.parsed.length > 0) {
+      let importedHere = 0;
+      if (msgType === 'text' && parsedReviewAttempt.parsed.length > 0) {
+        const senderProfile = userId
+          ? await fetchLineGroupMemberProfile(groupId, userId, channelAccessToken)
+          : null;
+        const reporterName =
+          event._localSimulatedStaffName || senderProfile?.displayName || '';
+        const groupName = binding?.groupName || 'Review Report Japan';
+
+        for (let idx = 0; idx < parsedReviewAttempt.parsed.length; idx++) {
+          const item = parsedReviewAttempt.parsed[idx];
+          const dedupKey = makeReviewDedupKey(item);
+          if (reviewDedupKeys.has(dedupKey)) continue;
+
+          const cfg = PLATFORM_CONFIG[item.platform] || PLATFORM_CONFIG.booking;
+          const normalizedScore50 = normalizeScoreTo50(item.platform, item.rawScore);
+          const autoMatch = matchPrecedingCleaning({
+            roomId: item.roomId,
+            roomCode: item.roomCode,
+            checkInDate: item.checkInDate,
+            tasks: allTasks,
+            photoSessions: sessions,
+          });
+
+          const entry = {
+            id: `REV-LINE-${item.checkInDate.replace(/-/g, '')}-${String(msgId).slice(-5)}-${idx}`,
+            facilityId: 'tabitabi-sapporo',
+            roomId: item.roomId,
+            roomCode: item.roomCode,
+            platform: item.platform,
+            platformLabel: cfg.label,
+            scaleMax: cfg.scaleMax,
+            rawScore: item.rawScore,
+            normalizedScore50,
+            checkInDate: item.checkInDate,
+            checkOutDate: item.checkOutDate || '',
+            reviewDate: reportDate,
+            guestName: item.guestName || '',
+            comment: item.comment || '',
+            matchedTaskId: autoMatch.matchedTaskId,
+            matchedSessionId: autoMatch.matchedSessionId,
+            matchedCleaningDate: autoMatch.matchedCleaningDate,
+            daysBeforeCheckIn: autoMatch.daysBeforeCheckIn,
+            matchedStaffNames: autoMatch.matchedStaffNames,
+            matchMethod: autoMatch.matchMethod,
+            source: 'line',
+            lineGroupName: groupName,
+            reportedBy: reporterName,
+            createdAt: localIso,
+          };
+
+          allReviews.unshift(entry);
+          reviewDedupKeys.add(dedupKey);
+          reviewsDirty = true;
+          importedHere += 1;
+        }
+
+        if (importedHere > 0) {
+          lineConfig.lastReviewImportedAt = localIso;
+          lineConfig.lastReviewImportCount = (lineConfig.lastReviewImportCount || 0) + importedHere;
+          lineConfigDirty = true;
+        }
+      }
+
+      processedResults.push({
+        type: 'review_report',
+        groupName: binding?.groupName || '',
+        importedReviews: importedHere,
+      });
+      continue;
+    }
 
     let matchedStaff = findMatchingStaff(userId, event._localSimulatedStaffName || null, staffConfig);
     let displayName =
@@ -460,9 +572,6 @@ export async function processLineEvents(events) {
     }
 
     const staffName = matchedStaff?.name || displayName || '未登録スタッフ';
-    const msgType = event.message?.type;
-    const msgId = event.message?.id || `msg_${Date.now()}`;
-    const msgText = msgType === 'text' ? String(event.message?.text || '').trim() : '';
 
     let detectedRoom = msgType === 'text' ? detectRoomFromText(msgText, rooms) : null;
     const mentionedStaffList =
@@ -650,6 +759,7 @@ export async function processLineEvents(events) {
   }
 
   if (lineConfigDirty) await saveLineConfig(lineConfig);
+  if (reviewsDirty) await saveGuestReviews({ reviews: allReviews });
 
   // Auto-run AI photo check (full-score baseline, strictly silent — never sends LINE messages)
   if (inboxDirty) {

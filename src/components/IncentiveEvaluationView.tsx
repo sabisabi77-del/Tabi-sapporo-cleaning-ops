@@ -341,7 +341,7 @@ export const IncentiveEvaluationView: React.FC<IncentiveEvaluationViewProps> = (
                 importMode === 'bulk' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'
               }`}
             >
-              CSV/テキスト一括取込
+              LINE貼り付け / CSV一括取込
             </button>
             <button
               type="button"
@@ -450,14 +450,14 @@ export const IncentiveEvaluationView: React.FC<IncentiveEvaluationViewProps> = (
           </form>
         ) : (
           <form onSubmit={handleBulkImport} className="mt-4 space-y-2.5">
-            <p className="text-[11px] text-slate-500">
-              1行1件で「部屋コード, 媒体(airbnb/google/booking/trip/agoda), 点数, チェックイン日(YYYY-MM-DD), ゲスト名, コメント」の順に貼り付けてください（カンマ区切り・スプレッドシートのタブ区切り両対応）。
+            <p className="text-[11px] text-slate-600">
+              <strong>「Review Report Japan」LINEの過去メッセージをそのままコピペ</strong>しても一括取込できます（複数件まとめてOK・重複自動スキップ）。CSV形式（部屋コード, 媒体, 点数, チェックイン日, ゲスト名, コメント）にも対応。
             </p>
             <textarea
-              rows={5}
+              rows={6}
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
-              placeholder={`A703, airbnb, 5, 2026-12-22, John, Very clean!\nPA1001, booking, 9.5, 2026-12-23, Lee, Great location and clean room`}
+              placeholder={`【LINEコピペ例（Review Report Japanそのまま貼付OK）】\nBooking J\n評価 9/10, A1203, 12/8-9\nPeaceful and chill (minus : nothing)\n\n【CSV形式も対応】\nA703, airbnb, 5, 2026-12-22, John, Very clean!`}
               className="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs"
             />
             <div className="flex justify-end">
@@ -497,6 +497,11 @@ export const IncentiveEvaluationView: React.FC<IncentiveEvaluationViewProps> = (
                     <span className="rounded bg-slate-900 px-2 py-0.5 font-black text-white">
                       {rev.roomCode}
                     </span>
+                    {rev.source === 'line' && (
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800">
+                        LINE自動取込{rev.reportedBy ? `（${rev.reportedBy}）` : ''}
+                      </span>
+                    )}
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
                       {rev.platformLabel}: {rev.rawScore}/{rev.scaleMax} → {rev.normalizedScore50}点
                     </span>

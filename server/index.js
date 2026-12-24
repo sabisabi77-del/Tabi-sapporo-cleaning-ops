@@ -66,6 +66,7 @@ import { computeUnassignedAlerts, runOkamotoAlertIfDue } from './unassignedAlert
 import {
   PLATFORM_CONFIG,
   buildIncentiveEvaluationTable,
+  makeReviewDedupKey,
   matchPrecedingCleaning,
   normalizePlatform,
   normalizeScoreTo50,
@@ -1273,11 +1274,21 @@ app.post('/api/guest-reviews/import', async (req, res) => {
     ]);
 
     const { parsed, errors } = parseBulkReviewsText(rawText, rooms);
+    const existingList = Array.isArray(reviewData.reviews) ? reviewData.reviews : [];
+    const dedupKeys = new Set(existingList.map((r) => makeReviewDedupKey(r)));
     const created = [];
+    let skippedDuplicateCount = 0;
     const nowIso = toJstIsoString();
 
     for (let i = 0; i < parsed.length; i++) {
       const p = parsed[i];
+      const dKey = makeReviewDedupKey(p);
+      if (dedupKeys.has(dKey)) {
+        skippedDuplicateCount += 1;
+        continue;
+      }
+      dedupKeys.add(dKey);
+
       const cfg = PLATFORM_CONFIG[p.platform] || PLATFORM_CONFIG.airbnb;
       const normalizedScore50 = normalizeScoreTo50(p.platform, p.rawScore);
       const autoMatch = matchPrecedingCleaning({
@@ -1299,7 +1310,7 @@ app.post('/api/guest-reviews/import', async (req, res) => {
         rawScore: p.rawScore,
         normalizedScore50,
         checkInDate: p.checkInDate,
-        checkOutDate: '',
+        checkOutDate: p.checkOutDate || '',
         reviewDate: getJstTodayDate(),
         guestName: p.guestName,
         comment: p.comment,
@@ -1309,16 +1320,18 @@ app.post('/api/guest-reviews/import', async (req, res) => {
         daysBeforeCheckIn: autoMatch.daysBeforeCheckIn,
         matchedStaffNames: autoMatch.matchedStaffNames,
         matchMethod: autoMatch.matchMethod,
+        source: 'bulk_import',
         createdAt: nowIso,
       });
     }
 
-    const nextReviews = [...created, ...(reviewData.reviews || [])];
+    const nextReviews = [...created, ...existingList];
     await saveGuestReviews({ reviews: nextReviews });
 
     res.status(201).json({
       ok: true,
       importedCount: created.length,
+      skippedDuplicateCount,
       autoMatchedCount: created.filter((r) => r.matchedStaffNames.length > 0).length,
       errors,
       reviews: created,
@@ -1448,6 +1461,8 @@ app.get('/api/line/status', async (_req, res) => {
       webhookPath: '/api/line/webhook',
       publicBaseUrl: process.env.PUBLIC_BASE_URL || '',
       lastWebhookAt: creds.config.lastWebhookAt,
+      lastReviewImportedAt: creds.config.lastReviewImportedAt || null,
+      lastReviewImportCount: creds.config.lastReviewImportCount || 0,
       lastError: creds.config.lastError || null,
       groupBindings: Object.values(creds.config.groupBindings || {}),
       pendingLineUsers: creds.config.pendingLineUsers || [],

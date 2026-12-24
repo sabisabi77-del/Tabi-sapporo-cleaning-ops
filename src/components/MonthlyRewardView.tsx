@@ -719,10 +719,32 @@ export const MonthlyRewardView: React.FC<MonthlyRewardViewProps> = ({
                   </div>
                 )}
                 {lineStatus.groupBindings.length > 0 && (
-                  <div className="text-[11px] text-slate-600 sm:col-span-3">
-                    認識済みLINEグループ：{lineStatus.groupBindings.map((g) => g.groupName).join(' / ')}
+                  <div className="space-y-1 text-[11px] text-slate-600 sm:col-span-3">
+                    <div className="font-bold text-slate-700">認識済みLINEグループ：</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {lineStatus.groupBindings.map((g) => (
+                        <span
+                          key={g.groupId}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold ${
+                            g.groupType === 'review'
+                              ? 'bg-amber-100 text-amber-900'
+                              : 'bg-sky-100 text-sky-900'
+                          }`}
+                        >
+                          {g.groupType === 'review' ? '⭐ レビュー自動取込' : '📸 清掃写真報告'}：{g.groupName}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
+                {lineStatus.lastReviewImportedAt && (
+                  <div className="text-[11px] font-bold text-emerald-700 sm:col-span-3">
+                    ⭐ 最終レビューLINE自動取込：{lineStatus.lastReviewImportedAt.replace('T', ' ').slice(0, 19)}（累計 {lineStatus.lastReviewImportCount ?? 0}件）
+                  </div>
+                )}
+                <div className="rounded-lg bg-amber-50/80 px-2.5 py-1.5 text-[11px] text-amber-950 sm:col-span-3">
+                  💡 <strong>レビュー自動連携：</strong>「Review Report Japan」LINEグループにこの札幌用Botを招待すると、Erikaさん等のレビュー報告を自動解析して「報奨評価（50点換算）」へ自動反映します（自動返信OFF・サイレント維持）。
+                </div>
               </div>
             )}
 
